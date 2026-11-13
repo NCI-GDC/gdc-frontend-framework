@@ -37,6 +37,9 @@ module.exports = {
   },
   output: "standalone",
   productionBrowserSourceMaps: true,
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+  },
   basePath,
   allowedDevOrigins: ["localhost.gdc.cancer.gov"],
   experimental: {
