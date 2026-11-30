@@ -41,7 +41,7 @@ class GdcDocument extends Document<ExtendedDocumentProps> {
         </Head>
         <body>
           <Main />
-          <NextScript />
+          <NextScript nonce={nonce} />
         </body>
       </Html>
     );
