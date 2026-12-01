@@ -6,7 +6,7 @@
     "dev": "next",
     "dev-https": "next dev --experimental-https --experimental-https-key ../../.certs/localhost-key.pem --experimental-https-cert ../../.certs/localhost.pem",
     "build": "next build",
-    "build:sourcemaps": "npm run build && node scripts/strip-turbopack-maps.mjs && datadog-ci sourcemaps inject .next/static && datadog-ci sourcemaps upload .next/static/chunks --debug-id --repository-url https://github.com/NCI-GDC/gdc-frontend-framework --commit-sha $CI_COMMIT_SHA",
+    "build:sourcemaps": "npm run build && node scripts/strip-turbopack-maps.mjs && datadog-ci sourcemaps inject .next/static && datadog-ci sourcemaps upload .next/static/chunks --debug-id --repository-url https://github.com/NCI-GDC/gdc-frontend-framework --commit-sha $CI_COMMIT_SHA --project-path '[project]/'",
     "build:clean": "npm run clean && npm run build",
     "start": "next start",
     "compile": "tsc",
