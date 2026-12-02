@@ -1,12 +1,9 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { CoreDispatch, CoreState } from "src/store";
-import { graphqlAPI, GraphQLApiResponse } from "../gdcapi/gdcgraphql";
-import { selectCurrentCohortGqlFilters } from "../cohort";
-import { convertFacetNameToGQL } from "./facetApiGQL";
-import { FacetBuckets, GQLIndexType, GQLDocType } from "./types";
-import { RangeBuckets, processRangeResults } from "./continuousAggregationApi";
-import { GqlOperation, NumericFromTo } from "../gdcapi/filters";
-import { userAuthChanged } from "../users/usersSlice";
+import { GraphQLApiResponse, graphqlAPISlice } from "../gdcapi/gdcgraphql";
+import { buildCohortGqlOperator, FilterSet } from "../cohort";
+import { convertFacetNameToGQL, FacetBucketsResult } from "./facetApiGQL";
+import { GQLIndexType, GQLDocType } from "./types";
+import { parseRangeAggregation } from "./continuousAggregationApi";
+import { NumericFromTo } from "../gdcapi/filters";
 
 export const buildContinuousAggregationRangeOnlyQuery = (
   field: string,
@@ -48,98 +45,45 @@ export const buildContinuousAggregationRangeOnlyQuery = (
 `;
 };
 
-export interface FetchContinuousAggregationProps {
+export interface RangeFacetArgs {
   readonly field: string;
   readonly ranges: ReadonlyArray<NumericFromTo>;
-  readonly docType?: GQLDocType;
-  readonly indexType?: GQLIndexType;
-  readonly overrideFilters?: GqlOperation;
+  readonly docType: GQLDocType;
+  readonly indexType: GQLIndexType;
+  readonly caseFilters?: FilterSet;
+  readonly filters?: FilterSet;
 }
 
-export const fetchFacetContinuousAggregation = createAsyncThunk<
-  GraphQLApiResponse<RangeBuckets>,
-  FetchContinuousAggregationProps,
-  { dispatch: CoreDispatch; state: CoreState }
->(
-  "facet/fetchFacetContinuousAggregation",
-  async (
-    {
-      field,
-      ranges,
-      docType = "cases" as GQLDocType,
-      indexType = "explore" as GQLIndexType,
-      overrideFilters = undefined,
-    },
-    thunkAPI,
-  ) => {
-    const filters = selectCurrentCohortGqlFilters(thunkAPI.getState());
-    const adjField = field.includes(`${docType}.`)
-      ? field.replace(`${docType}.`, "")
-      : field;
-    const queryGQL = buildContinuousAggregationRangeOnlyQuery(
-      adjField,
-      docType,
-      indexType,
-      field,
-    );
-    const filtersGQL = {
-      caseFilters: overrideFilters ?? filters ?? {},
-      filters: {},
-      filters2: { op: "range", content: [{ ranges: ranges }] },
-    };
-
-    return await graphqlAPI(queryGQL, filtersGQL);
-  },
-);
-
-const initialState: Record<string, FacetBuckets> = {};
-
-const rangeFacetAggregation = createSlice({
-  name: "facet/rangeFacetAggregation",
-  initialState,
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(userAuthChanged, () => initialState)
-      .addCase(fetchFacetContinuousAggregation.fulfilled, (state, action) => {
-        const response = action.payload;
-        const index = action.meta.arg.indexType ?? "explore";
-        const itemType = action.meta.arg.docType ?? "cases";
-        if (response.errors && Object.keys(response.errors).length > 0) {
-          state[action.meta.arg.field] = {
-            status: "rejected",
-            error: JSON.stringify(response.errors),
-          };
-        } else {
-          const aggregations =
-            Object(response).data.viewer[index][itemType].aggregations;
-          aggregations &&
-            processRangeResults(action.meta.requestId, aggregations, state);
-        }
-      })
-      .addCase(fetchFacetContinuousAggregation.pending, (state, action) => {
-        const field = action.meta.arg.field;
-        state[field] = {
-          status: "pending",
-          requestId: action.meta.requestId,
-        };
-      })
-      .addCase(fetchFacetContinuousAggregation.rejected, (state, action) => {
-        const field = action.meta.arg.field;
-        state[field] = {
-          status: "rejected",
-        };
-      });
-  },
+export const rangeFacetApiSlice = graphqlAPISlice.injectEndpoints({
+  endpoints: (builder) => ({
+    rangeFacet: builder.query<FacetBucketsResult, RangeFacetArgs>({
+      query: ({ field, ranges, docType, indexType, caseFilters, filters }) => ({
+        graphQLQuery: buildContinuousAggregationRangeOnlyQuery(
+          field.replace(`${docType}.`, ""),
+          docType,
+          indexType,
+          field,
+        ),
+        graphQLFilters: {
+          caseFilters: buildCohortGqlOperator(caseFilters) ?? {},
+          filters: buildCohortGqlOperator(filters) ?? {},
+          filters2: { op: "range", content: [{ ranges }] },
+        },
+      }),
+      transformResponse: (
+        response: GraphQLApiResponse<any>,
+        _,
+        { field, docType, indexType },
+      ) =>
+        response.errors && Object.keys(response.errors).length > 0
+          ? { error: JSON.stringify(response.errors) }
+          : parseRangeAggregation(
+              response.data?.viewer?.[indexType]?.[docType]?.aggregations?.[
+                convertFacetNameToGQL(field)
+              ],
+            ),
+    }),
+  }),
 });
 
-export const rangeFacetsReducer = rangeFacetAggregation.reducer;
-
-export const selectRangeFacets = (
-  state: CoreState,
-): Record<string, FacetBuckets> => state.facetsGQL.ranges;
-
-export const selectRangeFacetByField = (
-  state: CoreState,
-  field: string,
-): FacetBuckets => state.facetsGQL.ranges[field];
+export const { useRangeFacetQuery } = rangeFacetApiSlice;

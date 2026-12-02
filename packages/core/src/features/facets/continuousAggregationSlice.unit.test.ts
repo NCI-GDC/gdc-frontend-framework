@@ -1,4 +1,9 @@
-import { buildContinuousAggregationRangeOnlyQuery } from "./continuousAggregationSlice";
+import {
+  buildContinuousAggregationRangeOnlyQuery,
+  rangeFacetApiSlice,
+} from "./continuousAggregationSlice";
+import { coreStore } from "../../store";
+import { graphqlAPISlice } from "../gdcapi/gdcgraphql";
 
 describe("continuous aggregation query tests", () => {
   test("should return default cases aggregations query with no alias", () => {
@@ -134,5 +139,69 @@ describe("continuous aggregation query tests", () => {
     const projectsAliasRepoQueryString =
       /query\s+ContinuousAggregationQuery\(\s*\$caseFilters:\s*FiltersArgument,\s*\$filters:\s*FiltersArgument,\s*\$filters2:\s*FiltersArgument\)\s*{\s*viewer\s*{\s*repository\s*{\s*projects\s*{\s*aggregations\(case_filters:\s*\$caseFilters,\s*filters:\s*\$filters\)\s*{\s*myProjects2\s*:\s*projects__myProjects\s*{\s*stats\s*{\s*Min\s*:\s*min\s*Max\s*:\s*max\s*Mean\s*:\s*avg\s*SD\s*:\s*std_deviation\s*count\s*}\s*range\(ranges:\s*\$filters2\)\s*{\s*buckets\s*{\s*doc_count\s*key\s*}\s*}\s*}\s*}\s*}\s*}\s*}\s*}/s;
     expect(projectsAliasRepoAggregations).toMatch(projectsAliasRepoQueryString);
+  });
+});
+
+const ageAtDiagnosisResponse = {
+  data: {
+    viewer: {
+      explore: {
+        cases: {
+          aggregations: {
+            cases__diagnoses__age_at_diagnosis: {
+              stats: { count: 4 },
+              range: { buckets: [{ key: "0.0-3652.5", doc_count: 4 }] },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
+describe("range facet endpoint", () => {
+  let respondTo: () => unknown;
+  jest
+    .spyOn(global, "fetch")
+    .mockImplementation(
+      jest.fn(() =>
+        Promise.resolve({ ok: true, json: () => respondTo() }),
+      ) as jest.Mock,
+    );
+
+  const fetchAgeAtDiagnosis = () =>
+    coreStore.dispatch(
+      rangeFacetApiSlice.endpoints.rangeFacet.initiate(
+        {
+          field: "cases.diagnoses.age_at_diagnosis",
+          ranges: [{ from: 0, to: 3652.5 }],
+          docType: "cases",
+          indexType: "explore",
+        },
+        { subscribe: false },
+      ),
+    );
+
+  afterAll(() => {
+    coreStore.dispatch(graphqlAPISlice.util.resetApiState());
+  });
+
+  beforeEach(() => {
+    coreStore.dispatch(graphqlAPISlice.util.resetApiState());
+    respondTo = () => ageAtDiagnosisResponse;
+  });
+
+  test("returns the counts per range", async () => {
+    const { data } = await fetchAgeAtDiagnosis();
+
+    expect(data).toEqual({ buckets: { "0.0-3652.5": 4 } });
+  });
+
+  test("returns an error when the query returns errors", async () => {
+    respondTo = () => ({ errors: { filters: "bad filter" } });
+
+    const { data } = await fetchAgeAtDiagnosis();
+
+    expect(data).toEqual({ error: JSON.stringify({ filters: "bad filter" }) });
   });
 });
