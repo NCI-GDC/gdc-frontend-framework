@@ -32,6 +32,8 @@ import {
   TotalCounts,
   RangeFacetArgs,
   useRangeFacetQuery,
+  EnumFacetsArgs,
+  useEnumFacetsQuery,
 } from "@gff/core";
 import isEqual from "lodash/isEqual";
 import { getFacetInfo } from "@/features/cohortBuilder/utils";
@@ -256,6 +258,18 @@ export const useRangeFacetBuckets = (args: RangeFacetArgs) => {
   return {
     data: currentData?.buckets,
     error: currentData?.error,
+    isUninitialized: status === "uninitialized",
+    isFetching: status === "pending",
+    isSuccess: status === "fulfilled",
+    isError: status === "rejected",
+  };
+};
+
+export const useEnumFacetBuckets = (field: string, args: EnumFacetsArgs) => {
+  const { currentData, status } = useEnumFacetsQuery(args);
+  return {
+    data: currentData?.[field]?.buckets,
+    error: currentData?.[field]?.error,
     isUninitialized: status === "uninitialized",
     isFetching: status === "pending",
     isSuccess: status === "fulfilled",

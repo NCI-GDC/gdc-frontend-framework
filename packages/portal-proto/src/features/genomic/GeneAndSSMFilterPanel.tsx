@@ -3,7 +3,6 @@ import { useCoreSelector, Modals, selectCurrentModal } from "@gff/core";
 import FilterFacets from "@/features/genomic/filters.json";
 import {
   useClearGenomicFilters,
-  useGenesFacets,
   useUpdateGenomicEnumFacetFilter,
   useGenomicFilterByName,
   useGenomicFacetFilter,
@@ -37,31 +36,12 @@ import { AppModeState } from "./types";
 import { FacetQueryOptions } from "../facets/types";
 
 const GeneAndSSMFilterPanel = ({
-  isDemoMode,
   appMode,
 }: {
-  isDemoMode: boolean;
   appMode: AppModeState;
 }): JSX.Element => {
   const modal = useCoreSelector((state) => selectCurrentModal(state));
   const updateFilters = useUpdateGenomicEnumFacetFilter();
-
-  useGenesFacets(
-    "genes",
-    "explore",
-    FilterFacets.filter((f) => f.queryOptions.docType === "genes").map((x) =>
-      x.field.includes("upload") ? x.field.split(".upload").join("") : x.field,
-    ),
-    isDemoMode,
-  );
-  useGenesFacets(
-    "ssms",
-    "explore",
-    FilterFacets.filter((f) => f.queryOptions.docType === "ssms").map((x) =>
-      x.field.includes("upload") ? x.field.split(".upload").join("") : x.field,
-    ),
-    isDemoMode,
-  );
 
   const allFiltersCollapsed = useAllFiltersCollapsed();
   const toggleAllFiltersExpanded = useToggleAllFilters();
