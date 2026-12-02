@@ -34,8 +34,6 @@ export const DownloadFile: React.FC<DownloadFileProps> = ({
   const onClick = useDeepCompareCallback(async () => {
     fetchUserDetails()
       .unwrap()
-      // on a network or server error, show the login modal
-      .catch(() => undefined)
       .then((userInfo) => {
         if (setfileToDownload) {
           setfileToDownload(file);
@@ -53,7 +51,9 @@ export const DownloadFile: React.FC<DownloadFileProps> = ({
         } else {
           dispatch(showModal({ modal: Modals.NoAccessModal }));
         }
-      });
+      })
+      // on a network or server error, show the login modal
+      .catch(() => dispatch(showModal({ modal: Modals.NoAccessModal })));
   }, [fetchUserDetails, file, dispatch, setfileToDownload]);
 
   // TODO: need to send set active to agreement modal in a better way
