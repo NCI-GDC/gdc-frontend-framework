@@ -1,18 +1,18 @@
-import { isUserAuthChange, selectUserAuth, UserAuth } from "./usersSlice";
+import { isUserAuthChange, sortPermissions, UserInfo } from "./usersSlice";
 
-const alice: UserAuth = {
+const alice: UserInfo = {
   username: "alice",
   projects: { gdc_ids: { "TCGA-BRCA": ["read"] }, phs_ids: {} },
 };
-const loggedOut: UserAuth = { username: null, projects: null };
+const loggedOut = null;
 
 describe("isUserAuthChange", () => {
   test("is false for the first /auth/user answer", () => {
-    expect(isUserAuthChange(null, alice)).toBe(false);
+    expect(isUserAuthChange(undefined, alice)).toBe(false);
   });
 
   test("is false when the same user comes back", () => {
-    const aliceAgain: UserAuth = {
+    const aliceAgain: UserInfo = {
       username: "alice",
       projects: { gdc_ids: { "TCGA-BRCA": ["read"] }, phs_ids: {} },
     };
@@ -28,7 +28,7 @@ describe("isUserAuthChange", () => {
   });
 
   test("is true when the user's project access changes", () => {
-    const aliceWithMoreAccess: UserAuth = {
+    const aliceWithMoreAccess: UserInfo = {
       username: "alice",
       projects: {
         gdc_ids: { "TCGA-BRCA": ["read"], "TCGA-LUAD": ["read"] },
@@ -40,13 +40,13 @@ describe("isUserAuthChange", () => {
 
   test("is false when /auth/user lists the same permissions in a different order", () => {
     const answerWith = (permissions: string[]) =>
-      selectUserAuth.resultFunc({
+      sortPermissions({
         status: 200,
         data: {
           username: "alice",
           projects: { gdc_ids: { "GDC-INTERNAL": permissions }, phs_ids: {} },
         },
-      });
+      }).data;
 
     expect(
       isUserAuthChange(
