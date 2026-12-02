@@ -6,7 +6,6 @@ import { repositoryFiltersReducer } from "./repositoryFiltersSlice";
 import { repositoryFacetsGQLReducer } from "./repositoryFacetSlice";
 import { createAppStore, AppDataSelectorResponse } from "@gff/core";
 import { imageCountsReducer } from "@/features/repositoryApp/slideCountSlice";
-import { repositoryRangeFacetsReducer } from "@/features/repositoryApp/repositoryRangeFacet";
 import { repositoryExpandedReducer } from "./repositoryFilterExpandedSlice";
 import { persistStore } from "redux-persist";
 
@@ -17,7 +16,6 @@ const downloadAppReducers = combineReducers({
   filters: repositoryFiltersReducer,
   images: imageCountsReducer,
   facetBuckets: repositoryFacetsGQLReducer,
-  facetRanges: repositoryRangeFacetsReducer,
   filtersExpanded: repositoryExpandedReducer,
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { UnknownAction, ThunkDispatch } from "@reduxjs/toolkit";
 import { useDeepCompareEffect } from "use-deep-compare";
 import {
@@ -17,16 +17,12 @@ import {
   GQLDocType,
   GQLIndexType,
   NumericFromTo,
-  selectRangeFacetByField,
-  fetchFacetContinuousAggregation,
   selectFacetByDocTypeAndField,
   usePrevious,
   selectTotalCountsByName,
   selectMultipleFacetsByDocTypeAndField,
   selectCurrentCohortFiltersByName,
   selectCurrentCohortFiltersByNames,
-  GqlOperation,
-  buildCohortGqlOperator,
   selectCurrentCohortFilters,
   useCurrentCohortFilters,
   CoreState,
@@ -34,6 +30,8 @@ import {
   selectFacetDefinition,
   selectUserAuth,
   TotalCounts,
+  RangeFacetArgs,
+  useRangeFacetQuery,
 } from "@gff/core";
 import isEqual from "lodash/isEqual";
 import { getFacetInfo } from "@/features/cohortBuilder/utils";
@@ -253,64 +251,31 @@ export const updateEnumFilters: UpdateEnumFiltersFunc = (
   }
 };
 
+export const useRangeFacetBuckets = (args: RangeFacetArgs) => {
+  const { currentData, status } = useRangeFacetQuery(args);
+  return {
+    data: currentData?.buckets,
+    error: currentData?.error,
+    isUninitialized: status === "uninitialized",
+    isFetching: status === "pending",
+    isSuccess: status === "fulfilled",
+    isError: status === "rejected",
+  };
+};
+
 export const useRangeFacet = (
   field: string,
   ranges: ReadonlyArray<NumericFromTo>,
   { docType, indexType }: { docType: GQLDocType; indexType: GQLIndexType },
-  overrideCohortFilters?: GqlOperation,
 ) => {
-  const coreDispatch = useCoreDispatch();
-  const facet: FacetBuckets = useCoreSelector((state) =>
-    selectRangeFacetByField(state, field),
-  );
-
   const cohortFilters = useCohortFacetFilter();
-  const prevFilters = usePrevious(cohortFilters);
-  const prevRanges = usePrevious(ranges);
-
-  const rangeCohortFilters = useMemo(
-    () => overrideCohortFilters ?? buildCohortGqlOperator(cohortFilters),
-    [overrideCohortFilters, cohortFilters],
-  );
-  const prevRangeFilters = usePrevious(rangeCohortFilters);
-
-  useEffect(() => {
-    if (
-      !facet ||
-      !isEqual(prevRangeFilters, rangeCohortFilters) ||
-      !isEqual(ranges, prevRanges)
-    ) {
-      coreDispatch(
-        fetchFacetContinuousAggregation({
-          field: field,
-          ranges: ranges,
-          docType: docType,
-          indexType: indexType,
-          overrideFilters: rangeCohortFilters,
-        }),
-      );
-    }
-  }, [
-    coreDispatch,
-    facet,
+  return useRangeFacetBuckets({
     field,
-    rangeCohortFilters,
-    prevFilters,
-    prevRangeFilters,
     ranges,
-    prevRanges,
     docType,
     indexType,
-  ]);
-
-  return {
-    data: facet?.buckets,
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
-  };
+    caseFilters: cohortFilters,
+  });
 };
 
 // Global Selector for Facet Values
