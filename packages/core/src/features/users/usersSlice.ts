@@ -1,4 +1,4 @@
-import { createAction, createSelector } from "@reduxjs/toolkit";
+import { createAction } from "@reduxjs/toolkit";
 import { isEqual, mapValues } from "lodash";
 import { coreCreateApiWithoutUserAuthTag } from "src/coreCreateApi";
 import { CoreState } from "src/store";
@@ -45,6 +45,17 @@ export async function fetchAuth({
   };
 }
 
+// /auth/user returns each project's permissions in no fixed order
+export const sortPermissions = (
+  response: UserAuthResponse<UserInfo>,
+): UserAuthResponse<UserInfo> => {
+  if (response.data === null) return response;
+  const projects = mapValues(response.data.projects, (ids) =>
+    mapValues(ids, (permissions) => [...permissions].sort()),
+  );
+  return { ...response, data: { ...response.data, projects } };
+};
+
 const userAuthApi = coreCreateApiWithoutUserAuthTag({
   reducerPath: "userAuthApi",
   refetchOnFocus: true,
@@ -66,45 +77,28 @@ const userAuthApi = coreCreateApiWithoutUserAuthTag({
     }),
     fetchUserDetails: builder.query<UserAuthResponse<UserInfo>, void>({
       query: () => ({ endpoint: "user", isJSON: true }),
+      transformResponse: sortPermissions,
     }),
   }),
 });
 
 export const userAuthChanged = createAction("userAuth/changed");
 
-export interface UserAuth {
-  readonly username: string | null;
-  readonly projects: UserInfo["projects"] | null;
-}
-
 const selectUserDetails = userAuthApi.endpoints.fetchUserDetails.select();
 
-// null until /auth/user has answered
-export const selectUserAuth = createSelector(
-  (state: CoreState) => selectUserDetails(state).data,
-  (response): UserAuth | null => {
-    if (response === undefined) return null;
-    if (response.status === 401) return { username: null, projects: null };
-    return {
-      username: response.data.username,
-      // /auth/user returns each project's permissions in no fixed order
-      projects: {
-        gdc_ids: mapValues(response.data.projects.gdc_ids, (permissions) =>
-          [...permissions].sort(),
-        ),
-        phs_ids: mapValues(response.data.projects.phs_ids, (permissions) =>
-          [...permissions].sort(),
-        ),
-      },
-    };
-  },
-);
+// undefined until /auth/user first answers, null when it answers 401 (logged out)
+export const selectUserAuth = (
+  state: CoreState,
+): UserInfo | null | undefined => {
+  const response = selectUserDetails(state).data;
+  return response?.data;
+};
 
-// before is null until /auth/user first answers, and that answer isn't a login or logout
+// before is undefined until /auth/user first answers, and that answer isn't a login or logout
 export const isUserAuthChange = (
-  before: UserAuth | null,
-  after: UserAuth | null,
-): boolean => before !== null && !isEqual(before, after);
+  before: UserInfo | null | undefined,
+  after: UserInfo | null | undefined,
+): boolean => before !== undefined && !isEqual(before, after);
 
 export const {
   useFetchUserDetailsQuery,
