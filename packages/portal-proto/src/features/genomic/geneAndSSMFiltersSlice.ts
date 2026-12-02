@@ -1,4 +1,4 @@
-import { createSelector, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { isEqual } from "lodash";
 import { Operation, FilterSet, isOperandsType, Includes } from "@gff/core";
 import { AppState } from "./appApi";
@@ -100,15 +100,3 @@ export const selectFiltersAppliedCount = (state: AppState): number => {
     ? appliedFilterCount
     : appliedFilterCount + 1;
 };
-
-export const selectGeneAndSSMFiltersByNames = createSelector(
-  [
-    selectGeneAndSSMFilters,
-    (_state: AppState, names: ReadonlyArray<string>) => names,
-  ],
-  (filters, names) =>
-    names.reduce((obj, name) => {
-      obj[name] = filters.root?.[name];
-      return obj;
-    }, {}),
-);
