@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useRouter, NextRouter } from "next/router";
 import SearchInput from "./SearchInput";
 
-jest.mock("@/features/cohortBuilder/dictionary", () => ({
+jest.mock("@/features/cohortBuilder/facetSearch", () => ({
   useFacetSearch: jest.fn().mockReturnValue({
     search: jest.fn().mockImplementation((s) =>
       s === "bioooooo"
