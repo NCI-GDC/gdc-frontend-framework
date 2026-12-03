@@ -28,12 +28,13 @@ export const enumFacetsApiSlice = graphqlAPISlice.injectEndpoints({
           facetName: field.replace(`${docType}.`, ""),
           alias: field,
         }));
+        const hasCaseFilters = caseFilters !== undefined;
         return {
           graphQLQuery: buildGraphGLBucketsQuery(
             aliasedFields,
             docType,
             indexType,
-            true,
+            hasCaseFilters,
           ),
           graphQLFilters: {
             case_filters: buildCohortGqlOperator(caseFilters),
