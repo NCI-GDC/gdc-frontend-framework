@@ -14,7 +14,7 @@ debugpy==1.8.17
     # via getgauge
 distlib==0.4.4
     # via virtualenv
-filelock==4.2.1
+filelock==4.3.0
     # via
     #   -r requirements.in
     #   python-discovery
