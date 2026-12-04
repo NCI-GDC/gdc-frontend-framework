@@ -1,5 +1,6 @@
 import { isBucketsAggregation, isStatsAggregation } from "../gdcapi/utils";
 import { GQLIndexType, GQLDocType } from "./types";
+import { Bucket } from "../gdcapi/types";
 import { ERROR_UNHANDLED_AGGREGATION } from "../../constants";
 
 export const convertFacetNameToGQL: (x: string) => string = (x: string) =>
@@ -127,4 +128,24 @@ export const processBuckets: ProcessBucketsFunction = (
     }
   });
   return state;
+};
+
+export interface FacetBucketsResult {
+  readonly buckets?: Record<string, number>;
+  readonly error?: string;
+}
+
+export const bucketsToCounts = (
+  buckets: ReadonlyArray<Bucket>,
+): Record<string, number> =>
+  Object.fromEntries(buckets.map(({ key, doc_count }) => [key, doc_count]));
+
+export const parseBucketsAggregation = (
+  aggregation: unknown,
+): FacetBucketsResult => {
+  if (isBucketsAggregation(aggregation))
+    return { buckets: bucketsToCounts(aggregation.buckets) };
+  if (isStatsAggregation(aggregation))
+    return { buckets: { count: aggregation.stats.count } };
+  return { error: ERROR_UNHANDLED_AGGREGATION };
 };

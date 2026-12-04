@@ -1,20 +1,14 @@
-import { useEffect, useMemo, useCallback } from "react";
+import { useMemo, useCallback } from "react";
 import {
-  FacetBuckets,
-  fetchFacetByNameGQL,
   FilterSet,
   GQLDocType,
-  GQLIndexType,
   isIncludes,
   OperandValue,
   Operation,
   selectCurrentCohortFiltersByName,
-  selectFacetByDocTypeAndField,
   useCoreDispatch,
   useCoreSelector,
-  usePrevious,
   type Survival,
-  selectMultipleFacetsByDocTypeAndField,
   selectCurrentCohortFilters,
   buildCohortGqlOperator,
   useGetSurvivalPlotQuery,
@@ -26,15 +20,13 @@ import {
   fieldNameToTitle,
 } from "@gff/core";
 import { useDeepCompareEffect } from "use-deep-compare";
-import isEqual from "lodash/isEqual";
-import { extractValue } from "@/features/facets/hooks";
+import { extractValue, useEnumFacetBuckets } from "@/features/facets/hooks";
 import { useAppDispatch, useAppSelector } from "@/features/genomic/appApi";
 import {
   updateGeneAndSSMFilter,
   selectGeneAndSSMFiltersByName,
   selectGeneAndSSMFilters,
   removeGeneAndSSMFilter,
-  selectGeneAndSSMFiltersByNames,
   clearGeneAndSSMFilters,
 } from "@/features/genomic/geneAndSSMFiltersSlice";
 import {
@@ -90,22 +82,6 @@ export const useGenomicFilterValueByName = (field: string): OperandValue => {
   return enumFilters ? extractValue(enumFilters) : undefined;
 };
 
-const useGenomicFiltersByNames = (
-  fields: ReadonlyArray<string>,
-): Record<string, OperandValue> => {
-  const enumFilters: Record<string, Operation> = useAppSelector((state) =>
-    selectGeneAndSSMFiltersByNames(state, fields),
-  );
-  return Object.entries(enumFilters).reduce((obj, [key, value]) => {
-    if (value) obj[key] = extractValue(value);
-    return obj;
-  }, {});
-};
-
-const useCohortFacetFilter = (): FilterSet => {
-  return useCoreSelector((state) => selectCurrentCohortFilters(state));
-};
-
 export const useGenomicFacetFilter = (): FilterSet => {
   return useAppSelector((state) => selectGeneAndSSMFilters(state));
 };
@@ -136,88 +112,20 @@ export const useGenesFacetValues = (field: string) => {
   // facet data is store in core
   const docType = FilterFacets.find((f) => f.field === field).queryOptions
     .docType as GQLDocType;
-  const facet: FacetBuckets = useCoreSelector((state) =>
-    selectFacetByDocTypeAndField(state, docType, field),
-  );
-
-  return {
-    data: facet?.buckets,
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
-  };
-};
-
-export const useGenesFacets = (
-  docType: GQLDocType,
-  indexType: GQLIndexType,
-  fields: ReadonlyArray<string>,
-  isDemoMode: boolean,
-): void => {
-  const facet: ReadonlyArray<FacetBuckets> = useCoreSelector((state) =>
-    selectMultipleFacetsByDocTypeAndField(state, docType, fields),
-  );
-
-  const coreDispatch = useCoreDispatch();
-  const enumValues = useGenomicFiltersByNames(fields);
-
-  const demoFilter: FilterSet = useMemo(
-    () => ({
-      mode: "and",
-      root: {
-        "cases.project.project_id": {
-          operator: "includes",
-          field: "cases.project.project_id",
-          operands: ["TCGA-LGG"],
-        },
-      },
-    }),
-    [],
-  );
-
-  const cohortFilters = useCohortFacetFilter();
-  const genomicFilters = useGenomicFacetFilter();
-  const prevCohortFilters = usePrevious(cohortFilters);
-  const prevGenomicFilters = usePrevious(genomicFilters);
-  const prevEnumValues = usePrevious(enumValues);
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const selectCohortFilters = (_ignore) =>
-      isDemoMode ? demoFilter : cohortFilters;
-    if (
-      facet.some((entry) => entry === undefined) ||
-      !isEqual(prevCohortFilters, cohortFilters) ||
-      !isEqual(prevGenomicFilters, genomicFilters) ||
-      !isEqual(prevEnumValues, enumValues)
-    ) {
-      coreDispatch(
-        fetchFacetByNameGQL({
-          field: fields,
-          docType: docType,
-          index: indexType,
-          caseFilterSelector: selectCohortFilters,
-          localFilters: genomicFilters,
-          splitIntoCasePlusLocalFilters: true,
-        }),
-      );
-    }
-  }, [
-    coreDispatch,
-    facet,
+  // ask for all fields of this doc type, so its cards share one request
+  const fields = FilterFacets.filter(
+    (f) =>
+      f.queryOptions.docType === docType &&
+      (f.facet_type === "enum" || f.facet_type === "toggle"),
+  ).map((f) => f.field);
+  const { cohortFilters, genomicFilters } = useMutationFrequencyFilters();
+  return useEnumFacetBuckets(field, {
     fields,
-    cohortFilters,
     docType,
-    indexType,
-    prevCohortFilters,
-    prevEnumValues,
-    enumValues,
-    prevGenomicFilters,
-    genomicFilters,
-    demoFilter,
-    isDemoMode,
-  ]);
+    indexType: "explore",
+    caseFilters: cohortFilters,
+    filters: genomicFilters,
+  });
 };
 
 /**
