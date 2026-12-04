@@ -1,4 +1,7 @@
-import { coreCreateApi } from "src/coreCreateApi";
+import { createAction } from "@reduxjs/toolkit";
+import { isEqual, mapValues } from "lodash";
+import { coreCreateApiWithoutUserAuthTag } from "src/coreCreateApi";
+import { CoreState } from "src/store";
 import { GDC_AUTH } from "../../constants";
 
 export interface UserInfo {
@@ -42,24 +45,31 @@ export async function fetchAuth({
   };
 }
 
-const userAuthApi = coreCreateApi({
+// /auth/user returns each project's permissions in no fixed order
+export const sortPermissions = (
+  response: UserAuthResponse<UserInfo>,
+): UserAuthResponse<UserInfo> => {
+  if (response.data === null) return response;
+  const projects = mapValues(response.data.projects, (ids) =>
+    mapValues(ids, (permissions) => [...permissions].sort()),
+  );
+  return { ...response, data: { ...response.data, projects } };
+};
+
+const userAuthApi = coreCreateApiWithoutUserAuthTag({
   reducerPath: "userAuthApi",
   refetchOnFocus: true,
   refetchOnMountOrArgChange: 1800,
   baseQuery: async ({ endpoint, isJSON }) => {
-    let results;
-
     try {
-      results = await fetchAuth({ endpoint, isJSON });
-    } catch (e) {
-      /*
-        Because an "error" response is valid for the auth requests we don't want to
-        put the request in an error state or it will attempt the request over and over again
-      */
-      return { data: {} };
+      const result = await fetchAuth({ endpoint, isJSON });
+      // a 401 just means not logged in and any other error status is a real failure
+      if (result.status >= 400 && result.status !== 401)
+        return { error: { status: result.status } };
+      return { data: result };
+    } catch (error) {
+      return { error: { status: "FETCH_ERROR", error: String(error) } };
     }
-
-    return { data: results };
   },
   endpoints: (builder) => ({
     fetchToken: builder.query<UserAuthResponse<string>, void>({
@@ -67,9 +77,28 @@ const userAuthApi = coreCreateApi({
     }),
     fetchUserDetails: builder.query<UserAuthResponse<UserInfo>, void>({
       query: () => ({ endpoint: "user", isJSON: true }),
+      transformResponse: sortPermissions,
     }),
   }),
 });
+
+export const userAuthChanged = createAction("userAuth/changed");
+
+const selectUserDetails = userAuthApi.endpoints.fetchUserDetails.select();
+
+// undefined until /auth/user first answers, null when it answers 401 (logged out)
+export const selectUserAuth = (
+  state: CoreState,
+): UserInfo | null | undefined => {
+  const response = selectUserDetails(state).data;
+  return response?.data;
+};
+
+// before is undefined until /auth/user first answers, and that answer isn't a login or logout
+export const isUserAuthChange = (
+  before: UserInfo | null | undefined,
+  after: UserInfo | null | undefined,
+): boolean => before !== undefined && !isEqual(before, after);
 
 export const {
   useFetchUserDetailsQuery,
