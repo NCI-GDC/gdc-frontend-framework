@@ -84,8 +84,32 @@ Build and test core and portal:
     - npm run test:all
   <<: *default_rules
 
+Build and upload source maps:
+  stage: release
+  variables:
+    npm_config_tarball: /tmp/node-headers.tgz
+    DD_API_KEY: $DATADOG_API_KEY
+  before_script:
+    - curl -sSL https://nexus.osdc.io/repository/misc/nodejs/node-${NODE_VER}-headers.tar.gz -o /tmp/node-headers.tgz
+    - dnf install gcc-c++ make -y
+    - npm ci --include=dev
+  script:
+    - test -n "$DD_API_KEY" || (echo "DD_API_KEY is empty" && exit 1)
+    - 'curl -sfS -H "DD-API-KEY: $DD_API_KEY" https://api.datadoghq.com/api/v1/validate'
+    - NEXT_PUBLIC_BUILD_SHORT_SHA=$CI_COMMIT_SHORT_SHA npx lerna run build:sourcemaps --scope=portal-proto
+    - find packages/portal-proto/.next -name "*.js.map" -delete
+    - rm -rf packages/portal-proto/.next/standalone
+    - rm -rf packages/portal-proto/.next/cache
+  artifacts:
+    paths:
+      - packages/portal-proto/.next
+    expire_in: 1 day
+  <<: *default_rules
+
 Build and push image:
   stage: release
+  needs:
+    - Build and upload source maps
   services:
     - docker:${DOCKER_VERSION}-dind
   tags:
