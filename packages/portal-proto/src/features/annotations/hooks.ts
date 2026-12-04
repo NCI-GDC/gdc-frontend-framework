@@ -1,5 +1,5 @@
-import { FilterSet, OperandValue, Operation } from "@gff/core";
-import { extractValue } from "@/features/facets/hooks";
+import { FilterSet, Operation } from "@gff/core";
+import { useEnumFacetBuckets } from "@/features/facets/hooks";
 import { useAppSelector, useAppDispatch } from "@/features/annotations/appApi";
 import {
   selectAnnotationFiltersByName,
@@ -15,6 +15,7 @@ import {
   toggleFilter,
 } from "./annotationBrowserExpandSlice";
 import { useCallback } from "react";
+import FilterFacets from "./filters.json";
 
 export const useAnnotationsFilters = (): FilterSet => {
   return useAppSelector((state) => selectFilters(state));
@@ -34,11 +35,17 @@ export const useClearAllAnnotationFilters = () => {
   }, [dispatch]);
 };
 
-export const useAnnotationEnumValues = (field: string): OperandValue => {
-  const enumFilters: Operation = useAppSelector((state) =>
-    selectAnnotationFiltersByName(state, field),
-  );
-  return enumFilters ? extractValue(enumFilters) : undefined;
+export const useAnnotationEnumData = (field: string) => {
+  // ask for all the panel's enum fields, so its cards share one request
+  const fields = FilterFacets.filter(
+    (facet) => facet.facet_type === "enum",
+  ).map((facet) => facet.field);
+  const annotationFilters = useAnnotationsFilters();
+  return useEnumFacetBuckets(field, {
+    fields,
+    docType: "annotations",
+    filters: annotationFilters,
+  });
 };
 
 export const useUpdateAnnotationFacetFilter = () => {
