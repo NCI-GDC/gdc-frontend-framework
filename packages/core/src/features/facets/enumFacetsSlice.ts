@@ -13,8 +13,16 @@ import { ERROR_UNHANDLED_AGGREGATION } from "../../constants";
 export interface EnumFacetsArgs {
   readonly fields: ReadonlyArray<string>;
   readonly docType: GQLDocType;
-  readonly indexType: GQLIndexType;
+  readonly indexType?: GQLIndexType;
+  /**
+   * The cohort, sent as case_filters.
+   * Only files, genes or mutations from cases in the cohort are counted.
+   */
   readonly caseFilters?: FilterSet;
+  /**
+   * The page's own filters, sent as filters (like file format = BAM).
+   * Pages that count cases, like the Cohort Builder, send the cohort here.
+   */
   readonly filters?: FilterSet;
 }
 
@@ -54,8 +62,10 @@ export const enumFacetsApiSlice = graphqlAPISlice.injectEndpoints({
           return Object.fromEntries(fields.map((field) => [field, { error }]));
         }
 
-        const aggregations =
-          response.data?.viewer?.[indexType]?.[docType]?.aggregations;
+        const viewer = response.data?.viewer;
+        // projects and annotations sit directly under viewer, with no index
+        const index = indexType === undefined ? viewer : viewer?.[indexType];
+        const aggregations = index?.[docType]?.aggregations;
         return Object.fromEntries(
           fields.map((field) => {
             const aggregation = aggregations?.[convertFacetNameToGQL(field)];

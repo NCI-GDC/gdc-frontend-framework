@@ -1,38 +1,26 @@
 import React, { JSX } from "react";
-import { GQLDocType, selectProjectsFacetByField } from "@gff/core";
 import {
   useClearProjectsFilters,
   useSelectFieldFilter,
   useUpdateProjectsFacetFilter,
-  useProjectEnumValues,
-  useProjectsFilters,
+  useProjectEnumData,
   useToggleAllProjectFilters,
   useFilterExpandedState,
   useToggleExpandProjectFilter,
   useAllFiltersCollapsed,
   useClearAllProjectFilters,
 } from "@/features/projectsCenter/hooks";
-import { useTotalCounts, useLocalFilters } from "@/features/facets/hooks";
+import { useTotalCounts } from "@/features/facets/hooks";
 import FilterFacets from "./filters.json";
-import partial from "lodash/partial";
 import FilterPanel from "@/features/facets/FilterPanel";
 import { useAppSelector } from "./appApi";
 import { selectFiltersAppliedCount } from "./projectCenterFiltersSlice";
 import { useFieldNameToTitle } from "../cohortBuilder/queryExpressionHooks";
 import { useSearchEnumTerms } from "../cohortBuilder/hooks";
 
-const useProjectEnumData = (docType: GQLDocType, field: string) =>
-  useLocalFilters(
-    field,
-    docType,
-    useProjectEnumValues,
-    useProjectsFilters,
-    selectProjectsFacetByField,
-  );
-
 export const ProjectFacetPanel = (): JSX.Element => {
   const ProjectFacetHooks = {
-    useGetEnumFacetData: partial(useProjectEnumData, "projects"),
+    useGetEnumFacetData: useProjectEnumData,
     useUpdateFacetFilters: useUpdateProjectsFacetFilter,
     useGetFacetFilters: useSelectFieldFilter,
     useClearFilter: useClearProjectsFilters,
