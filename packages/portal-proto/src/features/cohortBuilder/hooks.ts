@@ -19,8 +19,6 @@ import {
   selectUsefulFacets,
   fetchFacetsWithValues,
   FacetDefinition,
-  GQLDocType,
-  GQLIndexType,
   addFilterToCohortBuilder,
   removeFilterFromCohortBuilder,
   Modals,
@@ -32,8 +30,7 @@ import {
   COHORT_FIELD_EXCEPTIONS,
 } from "@gff/core";
 import { FacetCardDefinition } from "@gff/portal-components";
-import { useEnumFacets } from "@/features/facets/hooks";
-import { STOP_WORDS, TOKENIZE_STRING } from "./dictionary";
+import { STOP_WORDS, TOKENIZE_STRING } from "./facetSearch";
 import { useCohortFacetFilters } from "./utils";
 import { FacetQueryOptions } from "../facets/types";
 import { isDevEnvironment } from "src/pages/_app";
@@ -116,17 +113,6 @@ export const useSetupInitialCohorts = (): boolean => {
   ]);
 
   return fetched || skipped;
-};
-
-export const usePopulateFacetData = (
-  facets: FacetDefinition[],
-  queryOptions: { indexType: GQLIndexType; docType: GQLDocType },
-) => {
-  const enumFacets = facets.filter((x) => x.facet_type === "enum");
-  useEnumFacets(
-    enumFacets.map((entry) => entry.full),
-    queryOptions,
-  );
 };
 
 export const useCustomFacets = () => {

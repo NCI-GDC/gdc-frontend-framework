@@ -20,7 +20,6 @@ import {
 } from "@/features/facets/hooks";
 import { EnumFacetChart } from "@/features/charts/EnumFacetChart";
 import {
-  usePopulateFacetData,
   useCustomFacets,
   useAvailableCustomFacets,
   useAddCustomFilter,
@@ -102,7 +101,6 @@ const CohortBuilder = () => {
         useFieldNameToTitle: useFieldNameToTitle,
         useOpenUploadModal,
         useFilterItems: useUploadFilterItems,
-        usePopulateFacetData,
         ...queryExpressionHooks,
       }}
       customFacetHooks={{

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { UnknownAction, ThunkDispatch } from "@reduxjs/toolkit";
-import { useDeepCompareEffect } from "use-deep-compare";
 import {
   Operation,
   EnumValueExtractorHandler,
@@ -20,15 +19,12 @@ import {
   selectFacetByDocTypeAndField,
   usePrevious,
   selectTotalCountsByName,
-  selectMultipleFacetsByDocTypeAndField,
   selectCurrentCohortFiltersByName,
-  selectCurrentCohortFiltersByNames,
   selectCurrentCohortFilters,
   useCurrentCohortFilters,
   CoreState,
   selectCohortBuilderConfig,
   selectFacetDefinition,
-  selectUserAuth,
   TotalCounts,
   RangeFacetArgs,
   useRangeFacetQuery,
@@ -60,18 +56,6 @@ const useCohortFacetFilterByName = (field: string): OperandValue => {
     selectCurrentCohortFiltersByName(state, field),
   );
   return enumFilters ? extractValue(enumFilters) : undefined;
-};
-
-const useEnumFiltersByNames = (
-  fields: ReadonlyArray<string>,
-): Record<string, OperandValue> => {
-  const enumFilters: Record<string, Operation> = useCoreSelector((state) =>
-    selectCurrentCohortFiltersByNames(state, fields),
-  );
-  return Object.entries(enumFilters).reduce((obj, [key, value]) => {
-    if (value) obj[key] = extractValue(value);
-    return obj;
-  }, {});
 };
 
 /**
@@ -127,94 +111,6 @@ export const useEnumFacet = (
     isSuccess: facet?.status === "fulfilled",
     isError: facet?.status === "rejected",
   };
-};
-
-/**
- * Fetch multiple enum facets via a single API call. Does not return any value but initiates the
- * fetch for each field.
- * @param docType - "cases", "files", etc
- * @param indexType - "explore" | "repository"
- * @param fields - list of fields.
- */
-export const useEnumFacets = (
-  fields: ReadonlyArray<string>,
-  { docType, indexType }: { docType: GQLDocType; indexType: GQLIndexType },
-): void => {
-  const facet: ReadonlyArray<FacetBuckets> = useCoreSelector((state) =>
-    selectMultipleFacetsByDocTypeAndField(state, docType, fields),
-  );
-  const coreDispatch = useCoreDispatch();
-
-  const enumValues = useEnumFiltersByNames(fields);
-  const currentCohortFilters = useCohortFacetFilter();
-  const prevCohortFilters = usePrevious(currentCohortFilters);
-  const prevEnumValues = usePrevious(enumValues);
-  const prevFilterLength = usePrevious(facet.length);
-
-  useEffect(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    if (
-      facet.length > 0 &&
-      (prevFilterLength != facet.length ||
-        facet.some((entry) => entry === undefined) ||
-        !isEqual(prevCohortFilters, currentCohortFilters) ||
-        !isEqual(prevEnumValues, enumValues))
-    ) {
-      coreDispatch(
-        fetchFacetByNameGQL({
-          field: fields,
-          docType: docType,
-          index: indexType,
-          caseFilterSelector: selectCurrentCohortFilters,
-        }),
-      );
-    }
-  }, [
-    coreDispatch,
-    facet,
-    fields,
-    docType,
-    indexType,
-    prevCohortFilters,
-    prevEnumValues,
-    enumValues,
-    currentCohortFilters,
-    prevFilterLength,
-  ]);
-};
-
-export const useAllEnumFacets = () => {
-  const tabsConfig = useCoreSelector((state) =>
-    selectCohortBuilderConfig(state),
-  );
-  const facets = useCoreSelector((state) => selectFacetDefinition(state));
-
-  const coreDispatch = useCoreDispatch();
-  const currentCohortFilters = useCurrentCohortFilters();
-  const userAuth = useCoreSelector(selectUserAuth);
-
-  useDeepCompareEffect(() => {
-    Object.entries(tabsConfig).map(([, tabEntry]) => {
-      const facetList = getFacetInfo(tabEntry.facets, {
-        ...(facets.data || {}),
-      });
-
-      const enumFacets = facetList
-        .filter((x) => x.facet_type === "enum")
-        .map((x) => x.field);
-
-      if (enumFacets.length > 0) {
-        coreDispatch(
-          fetchFacetByNameGQL({
-            field: enumFacets,
-            docType: tabEntry.queryOptions.docType as GQLDocType,
-            index: tabEntry.queryOptions.indexType as GQLIndexType,
-            caseFilterSelector: selectCurrentCohortFilters,
-          }),
-        );
-      }
-    });
-  }, [tabsConfig, facets, currentCohortFilters, coreDispatch, userAuth]);
 };
 
 type UpdateEnumFiltersFunc = (
@@ -317,25 +213,28 @@ export const useClearFilters = () => {
   };
 };
 
-export const useEnumFacetValues = (
-  field: string,
-  queryOptions: { docType: GQLDocType },
-) => {
-  // facet data is store in core
-  const facet: FacetBuckets = useCoreSelector((state) =>
-    selectFacetByDocTypeAndField(state, queryOptions.docType, field),
+// every Cohort Builder tab's value-list cards and the search share one request
+export const useCohortBuilderFacetArgs = (): EnumFacetsArgs => {
+  const tabsConfig = useCoreSelector((state) =>
+    selectCohortBuilderConfig(state),
   );
-
-  const enumValues = useCohortFacetFilterByName(field);
+  const facets = useCoreSelector((state) => selectFacetDefinition(state));
+  const cohortFilters = useCohortFacetFilter();
+  const tabFields = Object.values(tabsConfig).flatMap((tab) => tab.facets);
+  const fields = getFacetInfo(tabFields, facets.data)
+    .filter((facet) => facet.facet_type === "enum")
+    .map((facet) => facet.field);
   return {
-    data: facet?.buckets,
-    enumFilters: (enumValues as EnumOperandValue)?.map((x) => x.toString()),
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
+    fields,
+    docType: "cases",
+    indexType: "explore",
+    filters: cohortFilters,
   };
+};
+
+export const useEnumFacetValues = (field: string) => {
+  const args = useCohortBuilderFacetArgs();
+  return useEnumFacetBuckets(field, args);
 };
 
 export const useTotalCounts = ({

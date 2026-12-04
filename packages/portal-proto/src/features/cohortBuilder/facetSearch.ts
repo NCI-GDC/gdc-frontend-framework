@@ -3,12 +3,12 @@ import MiniSearch from "minisearch";
 import {
   selectCohortBuilderConfig,
   useCoreSelector,
-  selectCaseFacets,
   selectFacetDefinition,
   fieldNameToTitle,
+  useEnumFacetsQuery,
 } from "@gff/core";
 import { getFacetInfo, upload_facets } from "@/features/cohortBuilder/utils";
-import { useAllEnumFacets } from "../facets/hooks";
+import { useCohortBuilderFacetArgs } from "../facets/hooks";
 
 export const STOP_WORDS = new Set(["of", "or"]);
 export const TOKENIZE_STRING = /[\n\r\s,\-_]+/u;
@@ -39,9 +39,11 @@ export const useFacetSearch = (): MiniSearch<FacetSearchDocument> => {
   );
   const facets = useCoreSelector((state) => selectFacetDefinition(state));
 
-  useAllEnumFacets();
-
-  const facetResults = useCoreSelector((state) => selectCaseFacets(state));
+  const args = useCohortBuilderFacetArgs();
+  // there are no fields until the facet dictionary loads
+  const { currentData: facetResults } = useEnumFacetsQuery(args, {
+    skip: args.fields.length === 0,
+  });
 
   useDeepCompareEffect(() => {
     miniSearch.removeAll();
@@ -53,7 +55,7 @@ export const useFacetSearch = (): MiniSearch<FacetSearchDocument> => {
         ...(facets.data || {}),
         ...upload_facets,
       }).forEach((facet) => {
-        const result = facetResults[facet.field];
+        const result = facetResults?.[facet.field];
         searchDocuments.push({
           name: facet.name ?? fieldNameToTitle(facet.field),
           enum: Object.keys(result?.buckets || {}),
@@ -75,9 +77,11 @@ export const useFacetTabLoaded = (tab: string) => {
   const tabsConfig = useCoreSelector((state) =>
     selectCohortBuilderConfig(state),
   );
-  const facets =
-    useCoreSelector((state) => selectFacetDefinition(state)).data || {};
-  const facetResults = useCoreSelector((state) => selectCaseFacets(state));
+  const args = useCohortBuilderFacetArgs();
+  // there are no fields until the facet dictionary loads
+  const { status } = useEnumFacetsQuery(args, {
+    skip: args.fields.length === 0,
+  });
   const facetTab = tabsConfig[tab];
 
   if (tab === "custom" || tab === "genomic_filters") {
@@ -88,21 +92,5 @@ export const useFacetTabLoaded = (tab: string) => {
     return false;
   }
 
-  const facetList = getFacetInfo(facetTab.facets, {
-    ...facets,
-  });
-
-  const facetNames = facetList
-    .filter((x) => x.facet_type === "enum")
-    .map((x) => x.field);
-
-  const filteredFacets = Object.entries(facetResults).filter(([facetName]) =>
-    facetNames.includes(facetName),
-  );
-
-  const facetTabLoaded =
-    filteredFacets.length > 0 &&
-    filteredFacets.every(([_, facetInfo]) => facetInfo.status === "fulfilled");
-
-  return facetTabLoaded;
+  return status === "fulfilled";
 };
