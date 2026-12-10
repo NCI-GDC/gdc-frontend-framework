@@ -8,10 +8,11 @@ cfgv==3.5.0
     # via pre-commit
 debugpy==1.8.17
     # via getgauge
-distlib==0.4.0
+distlib==0.4.4
     # via virtualenv
-filelock==3.32.7
+filelock==4.3.0
     # via
+    #   -r requirements.in
     #   python-discovery
     #   virtualenv
 getgauge==0.4.11
@@ -28,6 +29,8 @@ mouseinfo==0.1.3
     # via pyautogui
 nodeenv==1.9.1
     # via pre-commit
+packaging==26.3
+    # via virtualenv
 platformdirs==4.5.0
     # via virtualenv
 playwright==1.53.0
@@ -69,5 +72,5 @@ rubicon-objc==0.5.2
     # via mouseinfo
 typing-extensions==4.15.0
     # via pyee
-virtualenv==21.7.13
+virtualenv==21.14.7
     # via pre-commit

@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/playwright/python:v1.53.0-jammy
+FROM mcr.microsoft.com/playwright/python:v1.53.0-noble
+
+ENV OPENSSL_FORCE_FIPS_MODE=0
 
 RUN rm -rf /var/lib/apt/lists/* \
     && apt-get update \
@@ -13,8 +15,6 @@ RUN rm -rf /var/lib/apt/lists/* \
         libgtk-3-0 \
         libxshmfence1 \
         libgbm1 \
-        libasound2 \
-        libatspi2.0-0 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
