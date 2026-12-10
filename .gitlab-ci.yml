@@ -11,6 +11,16 @@ include:
       - templates/deployments/salt-service.yaml
   - component: $CI_SERVER_FQDN/nci-gdc/components/sast/sast@3.4.0
   - component: $CI_SERVER_FQDN/nci-gdc/components/secret-detection/secret-detection@2.3.0
+  # NCI-GDC Salt API deploy automation (component-based, verified TLS).
+  # Auto-deploys to qa-int on develop (this repo's default branch) after the
+  # "Build and push image" job (which tags the image with the full commit
+  # SHA — the component's default deploy tag); qa-pink and dev-acollet are
+  # manual. Deploys only this repo's own minions (target: portal2).
+  # Major-pinned: receives 1.x updates automatically, never breaking majors.
+  - component: $CI_SERVER_FQDN/nci-gdc/gitlab-components/deploy-salt-api@1
+    inputs:
+      deploy_target: portal2
+      needs: [Build and push image]
 
 
 pre-commit:
