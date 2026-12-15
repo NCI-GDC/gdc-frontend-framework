@@ -254,26 +254,32 @@ export const updateEnumFilters: UpdateEnumFiltersFunc = (
 };
 
 export const useRangeFacetBuckets = (args: RangeFacetArgs) => {
-  const { currentData, status } = useRangeFacetQuery(args);
+  const { currentData, isUninitialized, isFetching, isSuccess, isError } =
+    useRangeFacetQuery(args);
   return {
     data: currentData?.buckets,
     error: currentData?.error,
-    isUninitialized: status === "uninitialized",
-    isFetching: status === "pending",
-    isSuccess: status === "fulfilled",
-    isError: status === "rejected",
+    isUninitialized,
+    isFetching,
+    // RTK keeps isSuccess true while new filters load
+    // https://redux.js.org/toolkit/rtk-query/usage/queries#query-loading-state
+    isSuccess: isSuccess && !isFetching,
+    isError,
   };
 };
 
 export const useEnumFacetBuckets = (field: string, args: EnumFacetsArgs) => {
-  const { currentData, status } = useEnumFacetsQuery(args);
+  const { currentData, isUninitialized, isFetching, isSuccess, isError } =
+    useEnumFacetsQuery(args);
   return {
     data: currentData?.[field]?.buckets,
     error: currentData?.[field]?.error,
-    isUninitialized: status === "uninitialized",
-    isFetching: status === "pending",
-    isSuccess: status === "fulfilled",
-    isError: status === "rejected",
+    isUninitialized,
+    isFetching,
+    // RTK keeps isSuccess true while new filters load
+    // https://redux.js.org/toolkit/rtk-query/usage/queries#query-loading-state
+    isSuccess: isSuccess && !isFetching,
+    isError,
   };
 };
 
