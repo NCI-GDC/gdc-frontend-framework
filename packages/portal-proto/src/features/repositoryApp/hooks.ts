@@ -136,6 +136,8 @@ export const updateEnumerationFilters: updateEnumFiltersFunc = (
 export const useRepositoryEnumData = (field: string) => {
   const defaultFacets = getDefaultFacets();
   const facets = useCoreSelector((state) => selectFacetDefinition(state));
+  // default cards share one request. Each custom card has its own, so adding
+  // or removing one doesn't reload the others
   const fields = defaultFacets.includes(field)
     ? getFacetInfo(defaultFacets, facets.data)
         .filter((facet) => facet.facet_type === "enum")
