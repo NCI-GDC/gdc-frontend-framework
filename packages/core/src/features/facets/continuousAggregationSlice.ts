@@ -28,13 +28,6 @@ export const buildContinuousAggregationRangeOnlyQuery = (
       ${itemType} {
         aggregations(case_filters: $caseFilters, filters: $filters) {
           ${queriedFacet} {
-           stats {
-                Min : min
-                Max: max
-                Mean: avg
-                SD: std_deviation
-                count
-            }
             range(ranges: $filters2) {
               buckets {
                 doc_count
