@@ -215,7 +215,9 @@ export const useClearFilters = () => {
   };
 };
 
-// every Cohort Builder tab's value-list cards and the search share one request
+// the enum cards on all Cohort Builder tabs and the search box use these same
+// args, so RTK sends one request for all of them. It covers every tab because
+// the search box needs values from tabs that aren't open
 export const useCohortBuilderFacetArgs = (): EnumFacetsArgs => {
   const tabsConfig = useCoreSelector((state) =>
     selectCohortBuilderConfig(state),
