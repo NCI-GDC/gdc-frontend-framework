@@ -1,12 +1,14 @@
 import { GraphQLApiResponse, graphqlAPISlice } from "../gdcapi/gdcgraphql";
 import { buildCohortGqlOperator, FilterSet } from "../cohort";
 import {
+  bucketsToCounts,
   buildGraphGLBucketsQuery,
   convertFacetNameToGQL,
   FacetBucketsResult,
-  parseBucketsAggregation,
 } from "./facetApiGQL";
 import { GQLIndexType, GQLDocType } from "./types";
+import { isBucketsAggregation } from "../gdcapi/utils";
+import { ERROR_UNHANDLED_AGGREGATION } from "../../constants";
 
 export interface EnumFacetsArgs {
   readonly fields: ReadonlyArray<string>;
@@ -54,12 +56,13 @@ export const enumFacetsApiSlice = graphqlAPISlice.injectEndpoints({
         const aggregations =
           response.data?.viewer?.[indexType]?.[docType]?.aggregations;
         return Object.fromEntries(
-          fields.map((field) => [
-            field,
-            parseBucketsAggregation(
-              aggregations?.[convertFacetNameToGQL(field)],
-            ),
-          ]),
+          fields.map((field) => {
+            const aggregation = aggregations?.[convertFacetNameToGQL(field)];
+            if (isBucketsAggregation(aggregation)) {
+              return [field, { buckets: bucketsToCounts(aggregation.buckets) }];
+            }
+            return [field, { error: ERROR_UNHANDLED_AGGREGATION }];
+          }),
         );
       },
     }),
