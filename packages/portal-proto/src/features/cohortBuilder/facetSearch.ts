@@ -79,7 +79,7 @@ export const useFacetTabLoaded = (tab: string) => {
   );
   const args = useCohortBuilderFacetArgs();
   // there are no fields until the facet dictionary loads
-  const { status } = useEnumFacetsQuery(args, {
+  const { isSuccess, isFetching } = useEnumFacetsQuery(args, {
     skip: args.fields.length === 0,
   });
   const facetTab = tabsConfig[tab];
@@ -92,5 +92,5 @@ export const useFacetTabLoaded = (tab: string) => {
     return false;
   }
 
-  return status === "fulfilled";
+  return isSuccess && !isFetching;
 };
