@@ -34,7 +34,6 @@ import {
   survivalApiReducer,
 } from "./features/survival/survivalApiSlice";
 import { clinicalDataAnalysisReducer } from "./features/clinicalDataAnalysis";
-import { facetsByNameTypeAndFilterReducer } from "./features/facets/facetsByNameTypeAndFilter";
 import { modalReducer } from "./features/modals/modalsSlice";
 import {
   quickSearchApiReducer,
@@ -79,7 +78,6 @@ export const reducers = combineReducers({
   session: sessionReducer,
   facets: facetsReducer, // TODO: Pick which one to use in V2
   facetsGQL: fileCaseGenesMutationsFacetReducers,
-  facetsByNameTypeFilter: facetsByNameTypeAndFilterReducer,
   gdcApps: gdcAppReducer,
   genomic: genomicReducers,
   cart: cartReducer,

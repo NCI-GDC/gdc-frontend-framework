@@ -2,7 +2,7 @@ import React from "react";
 import {
   useGetProjectsQuery,
   useGetAnnotationsQuery,
-  useFilesFacetsByNameFilter,
+  useHasControlledAccessQuery,
 } from "@gff/core";
 import { LoadingOverlay } from "@mantine/core";
 import { SummaryErrorHeader } from "@/components/Summary/SummaryErrorHeader";
@@ -46,29 +46,8 @@ export const ProjectSummary: React.FC<ContextualProjectViewProps> = ({
       },
     });
 
-  const { data: filesFacetData, isFetching: isFileFetching } =
-    useFilesFacetsByNameFilter({
-      facetName: "access",
-      filters: {
-        op: "and",
-        content: [
-          {
-            op: "=",
-            content: {
-              field: "files.cases.project.project_id",
-              value: projectId,
-            },
-          },
-        ],
-      },
-      filterType: "files",
-    });
-
-  const hasControlledAccess =
-    Object.keys(filesFacetData).length > 0 &&
-    Object.keys(filesFacetData?.access).some(
-      (bucket) => bucket === "controlled" && filesFacetData?.access[bucket] > 0,
-    );
+  const { currentData: hasControlledAccess, isFetching: isAccessFetching } =
+    useHasControlledAccessQuery(projectId);
 
   const projectData =
     projectsData?.projectData && projectsData?.projectData.length > 0
@@ -85,7 +64,7 @@ export const ProjectSummary: React.FC<ContextualProjectViewProps> = ({
     <>
       {(isProjectFetching && !projectsData) ||
       (isAnnotationFetching && !annotationCountData) ||
-      isFileFetching ? (
+      (isAccessFetching && hasControlledAccess === undefined) ? (
         <LoadingOverlay visible data-testid="loading-spinner" />
       ) : projectData && Object.keys(projectData).length > 0 ? (
         <ProjectView {...projectWithAnnotation} />
