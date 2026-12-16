@@ -50,7 +50,6 @@ export * from "./features/bannerNotification";
 export * from "./features/clinicalDataAnalysis";
 export * from "./features/genomic/ssmsSummary/ssmsSummarySlice";
 export * from "./features/survival/survivalApiSlice";
-export * from "./features/facets/facetsByNameTypeAndFilter";
 export * from "./features/facets/continuousAggregationApi";
 export * from "./features/users/usersSlice";
 export * from "./features/modals/modalsSlice";
