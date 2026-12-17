@@ -3,7 +3,7 @@ import { persistReducer } from "redux-persist";
 import { cohortReducers } from "./features/cohort/cohortSlice";
 import { sessionReducer } from "./features/session/sessionSlice";
 import { facetsReducer } from "./features/facets/facetSlice";
-import { fileCaseGenesMutationsFacetReducers } from "./features/facets/facetSliceGQL";
+import { facetsGQLReducers } from "./features/facets/facetsGQLReducers";
 import { gdcAppReducer } from "./features/gdcapps/gdcAppsSlice";
 import {
   filesApiReducer,
@@ -77,7 +77,7 @@ export const reducers = combineReducers({
   cohort: persistReducer(cohortPersistConfig, cohortReducers),
   session: sessionReducer,
   facets: facetsReducer, // TODO: Pick which one to use in V2
-  facetsGQL: fileCaseGenesMutationsFacetReducers,
+  facetsGQL: facetsGQLReducers,
   gdcApps: gdcAppReducer,
   genomic: genomicReducers,
   cart: cartReducer,
