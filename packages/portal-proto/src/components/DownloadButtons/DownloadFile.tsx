@@ -51,7 +51,9 @@ export const DownloadFile: React.FC<DownloadFileProps> = ({
         } else {
           dispatch(showModal({ modal: Modals.NoAccessModal }));
         }
-      });
+      })
+      // on a network or server error, show the login modal
+      .catch(() => dispatch(showModal({ modal: Modals.NoAccessModal })));
   }, [fetchUserDetails, file, dispatch, setfileToDownload]);
 
   // TODO: need to send set active to agreement modal in a better way
