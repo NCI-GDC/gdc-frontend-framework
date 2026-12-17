@@ -52,12 +52,7 @@ const useCohortCentricFiles = () => {
   const { data: fileData, isFetching: fileDataFetching } = useGetFilesQuery({
     case_filters: buildCohortGqlOperator(cohortFilters),
     filters: buildCohortGqlOperator(repositoryFilters),
-    expand: [
-      "annotations", //annotations
-      "cases.project", //project_id
-      "cases",
-    ],
-    size: 20,
+    size: 0,
   });
 
   const { data: hasSlideImages } = useHasSlideImagesQuery({
