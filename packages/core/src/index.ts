@@ -14,7 +14,6 @@ export * from "./features/imageDetails";
 export * from "./features/facets/facetSlice";
 export * from "./features/facets/types";
 export * from "./features/facets/facetApiGQL";
-export * from "./features/facets/facetSliceGQL";
 export * from "./features/facets/continuousAggregationSlice";
 export * from "./features/facets/enumFacetsSlice";
 export * from "./features/facets/facetDictionaryApi";
