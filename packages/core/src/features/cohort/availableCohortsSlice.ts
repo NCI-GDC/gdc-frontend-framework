@@ -10,7 +10,7 @@ import {
   createSelector,
 } from "@reduxjs/toolkit";
 import { buildCohortGqlOperator, FilterSet } from "./filters";
-import { GqlOperation, Operation } from "../gdcapi/filters";
+import { Operation } from "../gdcapi/filters";
 import { CoreDataSelectorResponse, DataStatus } from "../../dataAccess";
 import { CoreDispatch, CoreState } from "src/store";
 import { useCoreSelector } from "../../hooks";
@@ -621,22 +621,6 @@ export const selectCohortFilterSetById = (
   cohortSelectors.selectById(state, cohortId)?.filters ?? EMPTY_FILTER_SET;
 
 /**
- * Returns the currentCohortFilters as a GqlOperation
- * @param state - the CoreState
- * @category Cohort
- * @category Selectors
- */
-export const selectCurrentCohortGqlFilters = (
-  state: CoreState,
-): GqlOperation | undefined => {
-  const cohort = cohortSelectors.selectById(
-    state,
-    getCurrentCohortFromCoreState(state),
-  );
-  return buildCohortGqlOperator(cohort?.filters);
-};
-
-/**
  * Public selector of the current Cohort Filters.
  * Returns the current cohort filters as a FilterSet
  * @param state - the CoreState
@@ -677,22 +661,6 @@ export const selectCurrentCohortCaseCount = (
 ): number | undefined =>
   cohortSelectors.selectById(state, getCurrentCohortFromCoreState(state))
     ?.counts.caseCount;
-
-export const selectCurrentCohortFiltersByNames = createSelector(
-  [
-    selectCurrentCohort,
-    (_state: CoreState, names: ReadonlyArray<string>) => names,
-  ],
-  (cohort, names) =>
-    names.reduce(
-      (obj, name) => {
-        if (cohort?.filters?.root[name])
-          obj[name] = cohort?.filters?.root[name];
-        return obj;
-      },
-      {} as Record<string, Operation>,
-    ),
-);
 
 /**
  * Returns the current caseSetId filter representing the cohort
