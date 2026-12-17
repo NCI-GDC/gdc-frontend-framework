@@ -1,6 +1,7 @@
 import { Middleware, Reducer } from "@reduxjs/toolkit";
 import { castDraft } from "immer";
 import { endpointSlice } from "../gdcapi";
+import { buildCohortGqlOperator, FilterSet } from "src/features/cohort";
 import { GdcApiRequest, GdcApiResponse } from "../gdcapi/types";
 import { FileDefaults } from "../gdcapi/types";
 
@@ -401,9 +402,36 @@ export const filesApiSlice = endpointSlice.injectEndpoints({
         };
       },
     }),
+    hasSlideImages: builder.query<
+      boolean,
+      { cohortFilters: FilterSet; repositoryFilters: FilterSet }
+    >({
+      query: ({ cohortFilters, repositoryFilters }) => {
+        const gqlRepositoryFilters = buildCohortGqlOperator(repositoryFilters);
+        return {
+          request: {
+            size: 0,
+            case_filters: buildCohortGqlOperator(cohortFilters),
+            filters: {
+              op: "and",
+              content: [
+                {
+                  op: "=",
+                  content: { field: "files.data_type", value: "Slide Image" },
+                },
+                ...(gqlRepositoryFilters ? [gqlRepositoryFilters] : []),
+              ],
+            },
+          },
+          endpoint: "files",
+        };
+      },
+      transformResponse: (response: GdcApiResponse) =>
+        response.data.pagination.total > 0,
+    }),
   }),
 });
-export const { useGetFilesQuery } = filesApiSlice;
+export const { useGetFilesQuery, useHasSlideImagesQuery } = filesApiSlice;
 
 export const filesApiSliceMiddleware = filesApiSlice.middleware as Middleware;
 export const filesApiSliceReducerPath: string = filesApiSlice.reducerPath;
