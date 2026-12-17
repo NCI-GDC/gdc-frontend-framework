@@ -116,13 +116,6 @@ export interface FacetCommonHooks {
    * Hook that returns the expand/collapse state of the facet card
    */
   useFilterExpanded?: (field: string) => boolean;
-  /**
-   * Hook for prefetching the facet data for a group of facets
-   */
-  usePopulateFacetData?: (
-    facets: FacetCardDefinition[],
-    queryOptions?: QueryOptions,
-  ) => void;
 }
 
 export interface CustomFacetHooks {

@@ -8,7 +8,6 @@ import {
   ProjectDefaults,
   AnnotationDefaults,
   SSMSDefaults,
-  FileDefaults,
   HistoryDefaults,
   GenesDefaults,
   GdcApiResponse,
@@ -71,18 +70,6 @@ export const fetchGdcSsms = async (
   request?: GdcApiRequest,
 ): Promise<GdcApiResponse<SSMSDefaults>> => {
   return fetchGdcEntities("ssms", request);
-};
-
-/**
- * Fetches Files data from the GDC REST API
- * @param request - GDC API request
- * @returns GDC API response
- * @category GDC API
- */
-export const fetchGdcFiles = async (
-  request?: GdcApiRequest,
-): Promise<GdcApiResponse<FileDefaults>> => {
-  return fetchGdcEntities("files", request);
 };
 
 /**
