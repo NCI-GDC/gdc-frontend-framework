@@ -1,2 +1,3 @@
 import { useTotalFileSizeQuery } from "./totalFileSizeSlice";
-export { useTotalFileSizeQuery };
+import { useGetAllFilesMutation, type GdcFileIds } from "./allFilesSlice";
+export { useTotalFileSizeQuery, useGetAllFilesMutation, GdcFileIds };
