@@ -16,7 +16,7 @@ import {
 import type { Action, Reducer } from "redux";
 import Cookies from "js-cookie";
 import { reducers, RootState } from "./reducers";
-import { allFilesApiSliceMiddleware } from "./features/files/allFilesMutation";
+import { allFilesApiSliceMiddleware } from "./features/files/allFilesSlice";
 import { cohortApiSliceMiddleware } from "./features/api/cohortApiSlice";
 import { coreStoreListenerMiddleware } from "./listeners";
 import { survivalApiSliceMiddleware } from "./features/survival/survivalApiSlice";

@@ -28,7 +28,7 @@ import {
 import {
   allFilesApiReducer,
   allFilesApiSliceReducerPath,
-} from "./features/files/allFilesMutation";
+} from "./features/files/allFilesSlice";
 import {
   survivalApiSliceReducerPath,
   survivalApiReducer,
