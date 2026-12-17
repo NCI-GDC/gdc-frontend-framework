@@ -1,4 +1,3 @@
-import { UnknownAction, ThunkDispatch } from "@reduxjs/toolkit";
 import {
   Operation,
   EnumValueExtractorHandler,
@@ -35,42 +34,6 @@ const useCohortFacetFilter = (): FilterSet => {
 export const extractValue = (op: Operation): EnumOperandValue => {
   const handler = new EnumValueExtractorHandler();
   return handleOperation<EnumOperandValue>(handler, op);
-};
-
-type UpdateEnumFiltersFunc = (
-  dispatch: ThunkDispatch<any, undefined, UnknownAction>,
-  field: string,
-  enumerationFilters: EnumOperandValue,
-) => void;
-
-/**
- * Adds an enumeration filter to cohort filters
- * @param dispatch - CoreDispatch instance
- * @param enumerationFilters - values to update
- * @param field - field to update
- */
-export const updateEnumFilters: UpdateEnumFiltersFunc = (
-  dispatch: ThunkDispatch<any, undefined, UnknownAction>,
-  field: string,
-  enumerationFilters: EnumOperandValue,
-) => {
-  // undefined just return
-  if (enumerationFilters === undefined) return;
-  if (enumerationFilters.length > 0) {
-    dispatch(
-      updateCohortFilter({
-        field: field,
-        operation: {
-          operator: "includes",
-          field: field,
-          operands: enumerationFilters,
-        },
-      }),
-    );
-  } else {
-    // completely remove the field
-    dispatch(removeCohortFilter(field));
-  }
 };
 
 export const useRangeFacetBuckets = (args: RangeFacetArgs) => {

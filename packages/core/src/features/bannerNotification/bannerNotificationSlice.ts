@@ -109,10 +109,7 @@ export const selectBanners = createSelector([selectAllBanners], (banners) =>
   ),
 );
 
-export const {
-  useGetBannerNotificationsQuery,
-  useLazyGetBannerNotificationsQuery,
-} = bannerNotificationApiSlice;
+export const { useGetBannerNotificationsQuery } = bannerNotificationApiSlice;
 
 export const bannerNotificationApiSliceMiddleware =
   bannerNotificationApiSlice.middleware as Middleware;
