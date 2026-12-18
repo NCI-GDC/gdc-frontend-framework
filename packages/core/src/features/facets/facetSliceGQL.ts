@@ -1,5 +1,4 @@
 import { combineReducers } from "redux";
-import { rangeFacetsReducer } from "./continuousAggregationSlice";
 import {
   createAsyncThunk,
   createSlice,
@@ -235,7 +234,6 @@ export const selectAnnotationFacetByField = (
 
 export const fileCaseGenesMutationsFacetReducers = combineReducers({
   facetsGQL: facetsGQLReducer,
-  ranges: rangeFacetsReducer,
   dictionary: facetDictionaryReducer,
   usefulFacets: usefulFacetsReducer,
 });
