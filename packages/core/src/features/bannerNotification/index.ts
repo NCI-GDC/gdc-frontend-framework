@@ -6,7 +6,6 @@ import {
   bannerNotificationApiSliceMiddleware,
   bannerNotificationApiSliceReducerPath,
   useGetBannerNotificationsQuery,
-  useLazyGetBannerNotificationsQuery,
 } from "./bannerNotificationSlice";
 export {
   bannerReducer,
@@ -16,5 +15,4 @@ export {
   bannerNotificationApiSliceMiddleware,
   bannerNotificationApiSliceReducerPath,
   useGetBannerNotificationsQuery,
-  useLazyGetBannerNotificationsQuery,
 };

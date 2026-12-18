@@ -1,27 +1,19 @@
-import { useEffect } from "react";
-import { UnknownAction, ThunkDispatch } from "@reduxjs/toolkit";
 import {
   Operation,
   EnumValueExtractorHandler,
   EnumOperandValue,
-  OperandValue,
-  FacetBuckets,
   handleOperation,
   FilterSet,
   removeCohortFilter,
-  fetchFacetByNameGQL,
   updateCohortFilter,
   useCoreDispatch,
   useCoreSelector,
   GQLDocType,
   GQLIndexType,
   NumericFromTo,
-  selectFacetByDocTypeAndField,
-  usePrevious,
   selectTotalCountsByName,
   selectCurrentCohortFiltersByName,
   selectCurrentCohortFilters,
-  useCurrentCohortFilters,
   selectCohortBuilderConfig,
   selectFacetDefinition,
   TotalCounts,
@@ -30,7 +22,6 @@ import {
   EnumFacetsArgs,
   useEnumFacetsQuery,
 } from "@gff/core";
-import isEqual from "lodash/isEqual";
 import { getFacetInfo } from "@/features/cohortBuilder/utils";
 
 /**
@@ -43,109 +34,6 @@ const useCohortFacetFilter = (): FilterSet => {
 export const extractValue = (op: Operation): EnumOperandValue => {
   const handler = new EnumValueExtractorHandler();
   return handleOperation<EnumOperandValue>(handler, op);
-};
-
-/**
- * Selector for the facet values (if any) from the current cohort
- * @param field - field name to find filter for
- * @returns Value of Filters or undefined
- */
-const useCohortFacetFilterByName = (field: string): OperandValue => {
-  const enumFilters: Operation = useCoreSelector((state) =>
-    selectCurrentCohortFiltersByName(state, field),
-  );
-  return enumFilters ? extractValue(enumFilters) : undefined;
-};
-
-/**
- *  Facet Selector using GQL which will refresh when filters/enum values changes.
- */
-export const useEnumFacet = (
-  field: string,
-  { docType, indexType }: { docType: GQLDocType; indexType: GQLIndexType },
-) => {
-  const coreDispatch = useCoreDispatch();
-
-  const facet: FacetBuckets = useCoreSelector((state) =>
-    selectFacetByDocTypeAndField(state, docType, field),
-  );
-
-  const enumValues = useCohortFacetFilterByName(field);
-  const currentCohortFilters = useCurrentCohortFilters();
-  const prevCohortFilters = usePrevious(currentCohortFilters);
-  const prevEnumValues = usePrevious(enumValues);
-
-  useEffect(() => {
-    if (
-      !facet ||
-      !isEqual(prevCohortFilters, currentCohortFilters) ||
-      !isEqual(prevEnumValues, enumValues)
-    ) {
-      coreDispatch(
-        fetchFacetByNameGQL({
-          field: field,
-          docType: docType,
-          index: indexType,
-          caseFilterSelector: selectCurrentCohortFilters,
-        }),
-      );
-    }
-  }, [
-    coreDispatch,
-    facet,
-    field,
-    docType,
-    indexType,
-    prevCohortFilters,
-    prevEnumValues,
-    enumValues,
-    currentCohortFilters,
-  ]);
-
-  return {
-    data: facet?.buckets,
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
-  };
-};
-
-type UpdateEnumFiltersFunc = (
-  dispatch: ThunkDispatch<any, undefined, UnknownAction>,
-  field: string,
-  enumerationFilters: EnumOperandValue,
-) => void;
-
-/**
- * Adds an enumeration filter to cohort filters
- * @param dispatch - CoreDispatch instance
- * @param enumerationFilters - values to update
- * @param field - field to update
- */
-export const updateEnumFilters: UpdateEnumFiltersFunc = (
-  dispatch: ThunkDispatch<any, undefined, UnknownAction>,
-  field: string,
-  enumerationFilters: EnumOperandValue,
-) => {
-  // undefined just return
-  if (enumerationFilters === undefined) return;
-  if (enumerationFilters.length > 0) {
-    dispatch(
-      updateCohortFilter({
-        field: field,
-        operation: {
-          operator: "includes",
-          field: field,
-          operands: enumerationFilters,
-        },
-      }),
-    );
-  } else {
-    // completely remove the field
-    dispatch(removeCohortFilter(field));
-  }
 };
 
 export const useRangeFacetBuckets = (args: RangeFacetArgs) => {

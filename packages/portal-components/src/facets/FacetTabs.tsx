@@ -53,19 +53,12 @@ const StyledFacetTabs = (props: TabsProps) => {
 type FacetGroupProps = {
   readonly children?: React.ReactNode;
   readonly facets: FacetCardDefinition[];
-  readonly hooks: FacetRequiredHooks;
-  readonly queryOptions?: QueryOptions;
 };
 
 export const FacetGroup: React.FC<FacetGroupProps> = ({
   facets,
   children,
-  hooks,
-  queryOptions,
 }: FacetGroupProps) => {
-  const { usePopulateFacetData = () => {} } = hooks;
-  usePopulateFacetData(facets, queryOptions);
-
   const availableFields = facets.map((f) => f.field);
   useScrollToHash(availableFields, false);
 
@@ -104,14 +97,11 @@ const CustomFacetGroup: React.FC<CustomFacetGroupProps> = ({
   const addCustomFilter = customFacetHooks.useAddCustomFilter();
   const removeCustomFilter = customFacetHooks.useRemoveCustomFilter();
   const fieldNameToTitle = hooks.useFieldNameToTitle();
-  const { usePopulateFacetData = () => {} } = hooks;
 
   const handleFilterSelected = (filter: string) => {
     setOpened(false);
     addCustomFilter(filter);
   };
-
-  usePopulateFacetData(customFacetDefinitions, queryOptions);
 
   return (
     <div className="flex h-full bg-base-max pr-6 relative">
@@ -156,11 +146,7 @@ const CustomFacetGroup: React.FC<CustomFacetGroupProps> = ({
             </Stack>
           </Flex>
         ) : (
-          <FacetGroup
-            facets={customFacetDefinitions}
-            queryOptions={queryOptions}
-            hooks={hooks}
-          >
+          <FacetGroup facets={customFacetDefinitions}>
             <Button
               data-testid="button-cohort-builder-add-a-custom-filter"
               variant="outline"
@@ -277,11 +263,7 @@ export const FacetTabs: React.FC<FacetTabProps> = ({
             usedFacets={usedFacets}
           />
         ) : (
-          <FacetGroup
-            facets={firstFacetList}
-            hooks={hooks}
-            queryOptions={firstEntry.queryOptions}
-          >
+          <FacetGroup facets={firstFacetList}>
             {createFacetCards({
               facets: firstFacetList,
               facetNameFormatter: (field: string) => fieldNameToTitle(field),
@@ -343,11 +325,7 @@ export const FacetTabs: React.FC<FacetTabProps> = ({
                       usedFacets={usedFacets}
                     />
                   ) : (
-                    <FacetGroup
-                      facets={facetList}
-                      hooks={hooks}
-                      queryOptions={tabEntry.queryOptions}
-                    >
+                    <FacetGroup facets={facetList}>
                       {createFacetCards({
                         facets: facetList,
                         facetNameFormatter: (field: string) =>

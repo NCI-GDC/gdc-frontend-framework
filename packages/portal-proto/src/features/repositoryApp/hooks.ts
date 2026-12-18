@@ -1,5 +1,4 @@
 import {
-  EnumOperandValue,
   FilterSet,
   Operation,
   useCoreSelector,
@@ -10,9 +9,7 @@ import {
   selectCurrentCohortId,
 } from "@gff/core";
 import { useCallback, useEffect } from "react";
-import { ThunkDispatch, AnyAction } from "@reduxjs/toolkit";
 import isEqual from "lodash/isEqual";
-import { ActionCreatorWithPayload } from "@reduxjs/toolkit";
 import {
   useEnumFacetBuckets,
   useRangeFacetBuckets,
@@ -79,54 +76,6 @@ export const useFilterExpandedState = (field: string) => {
 
 export const useAllFiltersCollapsed = () => {
   return useAppSelector((state) => selectAllFiltersCollapsed(state));
-};
-
-type updateEnumFiltersFunc = (
-  enumerationFilters: EnumOperandValue,
-  field: string,
-  dispatch: ThunkDispatch<any, undefined, AnyAction>,
-  updateFilter: ActionCreatorWithPayload<
-    { field: string; operation: Operation },
-    string
-  >,
-  removeFilter: ActionCreatorWithPayload<string, string>,
-) => void;
-/**
- * Adds an enumeration filter to cohort filters
- * @param dispatch - CoreDispatch instance
- * @param enumerationFilters - values to update
- * @param field - field to update
- * @param updateFilter - action to update a filter's operands
- * @param removeFilter - action to remove a filter
- */
-// TODO: this is can be used for all Enum Facets and needs be moved to facets/hooks
-export const updateEnumerationFilters: updateEnumFiltersFunc = (
-  enumerationFilters: EnumOperandValue,
-  field: string,
-  dispatch: ThunkDispatch<any, undefined, AnyAction>,
-  updateFilter: ActionCreatorWithPayload<
-    { field: string; operation: Operation },
-    string
-  >,
-  removeFilter: ActionCreatorWithPayload<string, string>,
-) => {
-  // undefined just return
-  if (enumerationFilters === undefined) return;
-  if (enumerationFilters.length > 0) {
-    dispatch(
-      updateFilter({
-        field: field,
-        operation: {
-          operator: "includes",
-          field: field,
-          operands: enumerationFilters,
-        },
-      }),
-    );
-  } else {
-    // completely remove the field
-    dispatch(removeFilter(field));
-  }
 };
 
 export const useRepositoryEnumData = (field: string) => {
