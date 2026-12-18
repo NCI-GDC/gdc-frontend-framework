@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { castDraft } from "immer";
 import { CoreState } from "src/store";
-import { GdcFile } from "../files/filesSlice";
+import { GdcFile } from "src/features/files/types";
 
 export type CartFile = Pick<
   GdcFile,

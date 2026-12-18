@@ -7,10 +7,7 @@ import {
   selectFacetDefinition,
   usePrevious,
   NumericFromTo,
-  FetchDataActionCreator,
   selectCurrentCohortId,
-  UseAppDataHook,
-  UseAppDataResponse,
 } from "@gff/core";
 import { useCallback, useEffect } from "react";
 import { ThunkDispatch, AnyAction } from "@reduxjs/toolkit";
@@ -20,7 +17,6 @@ import {
   useEnumFacetBuckets,
   useRangeFacetBuckets,
 } from "@/features/facets/hooks";
-import { AppDataSelector } from "@/features/repositoryApp/appApi";
 import { getDefaultFacets } from "@/features/repositoryApp/repositoryConfigSlice";
 import { getFacetInfo } from "@/features/cohortBuilder/utils";
 
@@ -212,33 +208,4 @@ export const useClearLocalFilterWhenCohortChanges = (): void => {
       appDispatch(clearRepositoryFilters());
     }
   }, [prevId, cohortId, appDispatch]);
-};
-
-export const createUseAppDataHook = <P, C, A, T>(
-  fetchDataActionCreator: FetchDataActionCreator<P, C, A>,
-  dataSelector: AppDataSelector<T>,
-): UseAppDataHook<P, C, T> => {
-  return (params: P, config?: C): UseAppDataResponse<T> => {
-    const appDispatch = useAppDispatch();
-    const { data, status, error } = useAppSelector(dataSelector);
-    const action = fetchDataActionCreator(params, config);
-    const prevParams = usePrevious<P>(params);
-
-    useEffect(() => {
-      if (status === "uninitialized" || !isEqual(prevParams, params)) {
-        // createDispatchHook types forces the input to AnyAction, which is
-        // not compatible with thunk actions. hence, the `as any` cast. ;(
-        appDispatch(action as any); // eslint-disable-line
-      }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [status, appDispatch, action, params, prevParams]);
-    return {
-      data,
-      error,
-      isUninitialized: status === "uninitialized",
-      isFetching: status === "pending",
-      isSuccess: status === "fulfilled",
-      isError: status === "rejected",
-    };
-  };
 };

@@ -13,6 +13,7 @@ import {
   useCoreSelector,
   useGetAllFilesMutation,
   useGetFilesQuery,
+  useHasSlideImagesQuery,
 } from "@gff/core";
 import { persistor, useAppSelector } from "./appApi";
 import {
@@ -30,7 +31,6 @@ import {
   useClearLocalFilterWhenCohortChanges,
   useClearAllRepositoryFilters,
 } from "@/features/repositoryApp/hooks";
-import { useImageCounts } from "@/features/repositoryApp/slideCountSlice";
 import { Tooltip } from "@mantine/core";
 import FilesTables from "../repositoryApp/FilesTable";
 import { PersistGate } from "redux-persist/integration/react";
@@ -52,15 +52,10 @@ const useCohortCentricFiles = () => {
   const { data: fileData, isFetching: fileDataFetching } = useGetFilesQuery({
     case_filters: buildCohortGqlOperator(cohortFilters),
     filters: buildCohortGqlOperator(repositoryFilters),
-    expand: [
-      "annotations", //annotations
-      "cases.project", //project_id
-      "cases",
-    ],
-    size: 20,
+    size: 0,
   });
 
-  const { data: imagesCount } = useImageCounts({
+  const { data: hasSlideImages } = useHasSlideImagesQuery({
     cohortFilters,
     repositoryFilters,
   });
@@ -71,7 +66,7 @@ const useCohortCentricFiles = () => {
     pagination: fileData?.pagination,
     fileDataFetching,
     repositoryFilters,
-    imagesCount,
+    hasSlideImages,
   };
 };
 
@@ -87,7 +82,7 @@ export const RepositoryApp = (): JSX.Element => {
     localFilters,
     pagination,
     repositoryFilters,
-    imagesCount,
+    hasSlideImages,
     fileDataFetching,
   } = useCohortCentricFiles();
   const [getFileSizeSliceData] = useGetAllFilesMutation();
@@ -144,7 +139,7 @@ export const RepositoryApp = (): JSX.Element => {
   const [sampleSheetDownloadActive, setSampleSheetDownloadActive] =
     useState(false);
   const [tableXPosition, setTableXPosition] = useState<number>(undefined);
-  const viewImageDisabled = imagesCount.slidesCount <= 0;
+  const viewImageDisabled = !hasSlideImages;
 
   return (
     <>

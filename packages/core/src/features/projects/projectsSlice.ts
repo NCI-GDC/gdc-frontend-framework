@@ -25,10 +25,37 @@ export const projectsApiSlice = endpointSlice.injectEndpoints({
         };
       },
     }),
+    hasControlledAccess: builder.query<boolean, string>({
+      query: (projectId) => ({
+        request: {
+          size: 0,
+          filters: {
+            op: "and",
+            content: [
+              {
+                op: "=",
+                content: {
+                  field: "files.cases.project.project_id",
+                  value: projectId,
+                },
+              },
+              {
+                op: "=",
+                content: { field: "files.access", value: "controlled" },
+              },
+            ],
+          },
+        },
+        endpoint: "files",
+      }),
+      transformResponse: (response: GdcApiResponse) =>
+        response.data.pagination.total > 0,
+    }),
   }),
 });
 
-export const { useGetProjectsQuery } = projectsApiSlice;
+export const { useGetProjectsQuery, useHasControlledAccessQuery } =
+  projectsApiSlice;
 
 export const projectApiSliceMiddleware =
   projectsApiSlice.middleware as Middleware;
