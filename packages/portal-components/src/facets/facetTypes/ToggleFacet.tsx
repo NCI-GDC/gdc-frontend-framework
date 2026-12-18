@@ -32,7 +32,7 @@ const ToggleFacet: React.FC<FacetCardProps<ToggleFacetHooks>> = ({
     hooks?.useFilterExpanded && hooks.useFilterExpanded(field);
   const showFilters = isFilterExpanded === undefined || isFilterExpanded;
 
-  const { data, isSuccess } = hooks.useGetEnumFacetData(field);
+  const { data, isSuccess, isFetching } = hooks.useGetEnumFacetData(field);
   const enumFilters = hooks.useGetFacetFilters(field);
 
   const toggleValue = useMemo(
@@ -73,7 +73,7 @@ const ToggleFacet: React.FC<FacetCardProps<ToggleFacetHooks>> = ({
           <div className="flex flex-nowrap justify-between items-center p-2 ">
             <LoadingOverlay
               data-testid="loading-spinner"
-              visible={!isSuccess}
+              visible={!isSuccess || isFetching}
             />
             <Switch
               label={

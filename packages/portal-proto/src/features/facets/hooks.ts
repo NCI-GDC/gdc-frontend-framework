@@ -261,9 +261,7 @@ export const useRangeFacetBuckets = (args: RangeFacetArgs) => {
     error: currentData?.error,
     isUninitialized,
     isFetching,
-    // RTK keeps isSuccess true while new filters load
-    // https://redux.js.org/toolkit/rtk-query/usage/queries#query-loading-state
-    isSuccess: isSuccess && !isFetching,
+    isSuccess,
     isError,
   };
 };
@@ -276,9 +274,7 @@ export const useEnumFacetBuckets = (field: string, args: EnumFacetsArgs) => {
     error: currentData?.[field]?.error,
     isUninitialized,
     isFetching,
-    // RTK keeps isSuccess true while new filters load
-    // https://redux.js.org/toolkit/rtk-query/usage/queries#query-loading-state
-    isSuccess: isSuccess && !isFetching,
+    isSuccess,
     isError,
   };
 };
