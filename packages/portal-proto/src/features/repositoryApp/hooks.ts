@@ -1,11 +1,10 @@
 import {
   EnumOperandValue,
-  FacetBuckets,
   FilterSet,
-  OperandValue,
   Operation,
   useCoreSelector,
   selectCurrentCohortFilters,
+  selectFacetDefinition,
   usePrevious,
   NumericFromTo,
   FetchDataActionCreator,
@@ -17,12 +16,13 @@ import { useCallback, useEffect } from "react";
 import { ThunkDispatch, AnyAction } from "@reduxjs/toolkit";
 import isEqual from "lodash/isEqual";
 import { ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import { extractValue, useRangeFacetBuckets } from "@/features/facets/hooks";
-import { AppDataSelector, AppState } from "@/features/repositoryApp/appApi";
 import {
-  fetchRepositoryFacetsGQL,
-  selectRepositoryFacets,
-} from "@/features/repositoryApp/repositoryFacetSlice";
+  useEnumFacetBuckets,
+  useRangeFacetBuckets,
+} from "@/features/facets/hooks";
+import { AppDataSelector } from "@/features/repositoryApp/appApi";
+import { getDefaultFacets } from "@/features/repositoryApp/repositoryConfigSlice";
+import { getFacetInfo } from "@/features/cohortBuilder/utils";
 
 import {
   useAppSelector,
@@ -41,18 +41,6 @@ import {
   selectFilterExpanded,
   selectAllFiltersCollapsed,
 } from "./repositoryFilterExpandedSlice";
-
-/**
- * Selector for the facet values (if any) from the current cohort
- * @param field - field name to find filter for
- * @returns Value of Filters or undefined
- */
-export const useRepositoryEnumValues = (field: string): OperandValue => {
-  const enumFilters: Operation = useAppSelector((state) =>
-    selectFiltersByName(state, field),
-  );
-  return enumFilters ? extractValue(enumFilters) : undefined;
-};
 
 export const useRepositoryFilters = (): FilterSet => {
   return useAppSelector((state) => selectFilters(state));
@@ -145,69 +133,27 @@ export const updateEnumerationFilters: updateEnumFiltersFunc = (
   }
 };
 
-/**
- *  Facet Selector which will refresh when filters/enum values changes.
- */
-
-export const useLocalFilters = (
-  field: string,
-  selectFieldEnumValues: (field: string) => OperandValue,
-  selectLocalFilters: () => FilterSet,
-) => {
-  const appDispatch = useAppDispatch();
-
-  const facet: FacetBuckets = useAppSelector((state: AppState) =>
-    selectRepositoryFacets(state, field),
-  ); // Facet data is always cached in the coreState
-
-  const enumValues = selectFieldEnumValues(field);
-  const localFilters = selectLocalFilters();
+export const useRepositoryEnumData = (field: string) => {
+  const defaultFacets = getDefaultFacets();
+  const facets = useCoreSelector((state) => selectFacetDefinition(state));
+  // default cards share one request. Each custom card has its own, so adding
+  // or removing one doesn't reload the others
+  const fields = defaultFacets.includes(field)
+    ? getFacetInfo(defaultFacets, facets.data)
+        .filter((facet) => facet.facet_type === "enum")
+        .map((facet) => facet.field)
+    : [field];
   const cohortFilters = useCoreSelector((state) =>
     selectCurrentCohortFilters(state),
   );
-  const prevCohortFilters = usePrevious(cohortFilters);
-  const prevLocalFilters = usePrevious(localFilters);
-  const prevEnumValues = usePrevious(enumValues);
-
-  useEffect(() => {
-    if (
-      !facet ||
-      !isEqual(prevCohortFilters, cohortFilters) ||
-      !isEqual(prevLocalFilters, localFilters) ||
-      !isEqual(prevEnumValues, enumValues)
-    ) {
-      appDispatch(
-        // pass selectCohortAndRepositoryFilters to fetchFacetByNameGQL to
-        // include both the cohort and local Repository filters.
-        // This is an example of cohort centric + local filters
-        fetchRepositoryFacetsGQL({
-          field: field,
-          caseFilters: cohortFilters,
-          localFilters: localFilters,
-        }),
-      );
-    }
-  }, [
-    appDispatch,
-    facet,
-    field,
-    cohortFilters,
-    prevCohortFilters,
-    prevEnumValues,
-    enumValues,
-    localFilters,
-    prevLocalFilters,
-  ]);
-
-  return {
-    data: facet?.buckets,
-    enumFilters: (enumValues as EnumOperandValue)?.map((x) => x.toString()),
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
-  };
+  const repositoryFilters = useRepositoryFilters();
+  return useEnumFacetBuckets(field, {
+    fields,
+    docType: "files",
+    indexType: "repository",
+    caseFilters: cohortFilters,
+    filters: repositoryFilters,
+  });
 };
 
 export const useRepositoryRangeFacet = (

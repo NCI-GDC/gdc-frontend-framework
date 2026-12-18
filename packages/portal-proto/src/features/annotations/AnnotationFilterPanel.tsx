@@ -1,16 +1,10 @@
 import React, { JSX } from "react";
-import { partial } from "lodash";
-import {
-  FacetDefinition,
-  GQLDocType,
-  selectAnnotationFacetByField,
-} from "@gff/core";
-import { useTotalCounts, useLocalFilters } from "@/features/facets/hooks";
+import { FacetDefinition } from "@gff/core";
+import { useTotalCounts } from "@/features/facets/hooks";
 import FilterFacets from "./filters.json";
 import {
   useAllFiltersCollapsed,
-  useAnnotationEnumValues,
-  useAnnotationsFilters,
+  useAnnotationEnumData,
   useClearAllAnnotationFilters,
   useClearAnnotationFilters,
   useFilterExpandedState,
@@ -25,18 +19,9 @@ import { selectFiltersAppliedCount } from "./annotationBrowserFilterSlice";
 import { useAppSelector } from "./appApi";
 import { useSearchEnumTerms } from "../cohortBuilder/hooks";
 
-const useAnnotationEnumData = (docType: GQLDocType, field: string) =>
-  useLocalFilters(
-    field,
-    docType,
-    useAnnotationEnumValues,
-    useAnnotationsFilters,
-    selectAnnotationFacetByField,
-  );
-
 export const AnnotationFacetPanel = (): JSX.Element => {
   const facetHooks = {
-    useGetEnumFacetData: partial(useAnnotationEnumData, "annotations"),
+    useGetEnumFacetData: useAnnotationEnumData,
     useUpdateFacetFilters: useUpdateAnnotationFacetFilter,
     useGetFacetFilters: useSelectFieldFilter,
     useClearFilter: useClearAnnotationFilters,
