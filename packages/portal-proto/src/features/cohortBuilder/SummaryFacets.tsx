@@ -5,14 +5,14 @@ import {
   useTotalCounts,
   useUpdateFacetFilter,
   FacetDocTypeToLabelsMap,
-  useEnumFacets,
-  useEnumFacetValues,
+  useEnumFacetBuckets,
   useSelectFieldFilter,
 } from "@/features/facets/hooks";
 import tw from "tailwind-styled-components";
 import { useFieldNameToTitle } from "./queryExpressionHooks";
 import { EnumFacetChart } from "../charts/EnumFacetChart";
 import { useSearchEnumTerms } from "./hooks";
+import { useCohortFacetFilters } from "./utils";
 
 export interface SummaryFacetInfo {
   readonly field: string;
@@ -43,17 +43,33 @@ items-center
 hover:text-primary-darker
 `;
 
+type SummaryFacetQueryOptions = {
+  readonly docType: GQLDocType;
+  readonly indexType: GQLIndexType;
+  readonly fields: ReadonlyArray<string>;
+};
+
+const useSummaryFacetValues = (
+  field: string,
+  { docType, indexType, fields }: SummaryFacetQueryOptions,
+) => {
+  const cohortFilters = useCohortFacetFilters();
+  return useEnumFacetBuckets(field, {
+    fields,
+    docType,
+    indexType,
+    filters: cohortFilters,
+  });
+};
+
 export const SummaryFacets: React.FC<SummaryFacetProps> = ({
   fields,
 }: SummaryFacetProps) => {
-  const queryOptions = {
+  const queryOptions: SummaryFacetQueryOptions = {
     docType: fields[0].docType,
     indexType: fields[0].indexType,
+    fields: fields.map((entry) => entry.field),
   };
-  useEnumFacets(
-    fields.map((entry) => entry.field),
-    queryOptions,
-  );
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -70,7 +86,7 @@ export const SummaryFacets: React.FC<SummaryFacetProps> = ({
               useUpdateFacetFilters: useUpdateFacetFilter,
               useTotalCounts,
               useClearFilter: useClearFilters,
-              useGetEnumFacetData: useEnumFacetValues,
+              useGetEnumFacetData: useSummaryFacetValues,
               useFieldNameToTitle,
               useSearchEnumTerms,
               useGetFacetFilters: useSelectFieldFilter,

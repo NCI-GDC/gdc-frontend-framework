@@ -25,7 +25,7 @@ import {
   FacetSearchDocument,
   useFacetSearch,
   useFacetTabLoaded,
-} from "@/features/cohortBuilder/dictionary";
+} from "@/features/cohortBuilder/facetSearch";
 import {
   BtnWithHoverCalloutTopArrow,
   BtnWithHoverCalloutLeftArrow,
