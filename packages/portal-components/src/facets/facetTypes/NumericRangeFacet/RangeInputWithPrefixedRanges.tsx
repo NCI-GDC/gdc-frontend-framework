@@ -168,7 +168,7 @@ const RangeInputWithPrefixedRanges: React.FC<
         >
           {totalBuckets == 0 ? (
             <div className="mx-4 font-content">{BAD_DATA_MESSAGE}</div>
-          ) : isSuccess ? (
+          ) : isSuccess && !isFetching ? (
             <RangeValueSelector
               field={`${field}`}
               valueLabel={valueLabel}
@@ -203,7 +203,7 @@ const RangeInputWithPrefixedRanges: React.FC<
               data={chartData}
               selectedEnums={[]}
               showTitle={false}
-              isSuccess={isSuccess}
+              isSuccess={isSuccess && !isFetching}
               valueLabel={valueLabel}
               maxBins={numberOfBarsToDisplay}
               height={

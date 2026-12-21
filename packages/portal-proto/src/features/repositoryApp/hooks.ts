@@ -12,19 +12,13 @@ import {
   selectCurrentCohortId,
   UseAppDataHook,
   UseAppDataResponse,
-  buildCohortGqlOperator,
 } from "@gff/core";
 import { useCallback, useEffect } from "react";
-import { useDeepCompareEffect } from "use-deep-compare";
 import { ThunkDispatch, AnyAction } from "@reduxjs/toolkit";
 import isEqual from "lodash/isEqual";
 import { ActionCreatorWithPayload } from "@reduxjs/toolkit";
-import { extractValue } from "@/features/facets/hooks";
+import { extractValue, useRangeFacetBuckets } from "@/features/facets/hooks";
 import { AppDataSelector, AppState } from "@/features/repositoryApp/appApi";
-import {
-  fetchRepositoryFacetContinuousAggregation,
-  selectRangeFacetByField,
-} from "@/features/repositoryApp/repositoryRangeFacet";
 import {
   fetchRepositoryFacetsGQL,
   selectRepositoryFacets,
@@ -220,36 +214,18 @@ export const useRepositoryRangeFacet = (
   field: string,
   ranges: ReadonlyArray<NumericFromTo>,
 ) => {
-  const appDispatch = useAppDispatch();
-  const facet: FacetBuckets = useAppSelector((state) =>
-    selectRangeFacetByField(state, field),
-  );
-  const localFilters = useRepositoryFilters();
   const cohortFilters = useCoreSelector((state) =>
     selectCurrentCohortFilters(state),
   );
-
-  useDeepCompareEffect(() => {
-    if (!facet) {
-      appDispatch(
-        fetchRepositoryFacetContinuousAggregation({
-          field: field,
-          ranges: ranges,
-          caseFilters: buildCohortGqlOperator(cohortFilters),
-          localFilters: buildCohortGqlOperator(localFilters),
-        }),
-      );
-    }
-  }, [appDispatch, facet, field, cohortFilters, ranges, localFilters]);
-
-  return {
-    data: facet?.buckets,
-    error: facet?.error,
-    isUninitialized: facet === undefined,
-    isFetching: facet?.status === "pending",
-    isSuccess: facet?.status === "fulfilled",
-    isError: facet?.status === "rejected",
-  };
+  const repositoryFilters = useRepositoryFilters();
+  return useRangeFacetBuckets({
+    field,
+    ranges,
+    docType: "files",
+    indexType: "repository",
+    caseFilters: cohortFilters,
+    filters: repositoryFilters,
+  });
 };
 
 export const useUpdateRepositoryFacetFilter = () => {
