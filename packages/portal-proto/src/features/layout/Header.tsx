@@ -3,7 +3,7 @@ import {
   useCoreSelector,
   selectCart,
   useCoreDispatch,
-  useTotalCounts,
+  useTotalCountsQuery,
   useFacetDictionary,
   showModal,
   Modals,
@@ -164,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const currentCart = useCoreSelector((state) => selectCart(state));
   const modal = useCoreSelector((state) => selectCurrentModal(state));
-  const { isSuccess: totalSuccess } = useTotalCounts(undefined); // request total counts and facet dictionary
+  const { isSuccess: totalSuccess } = useTotalCountsQuery(); // request total counts and facet dictionary
   const { isSuccess: dictSuccess } = useFacetDictionary(undefined);
   const [cookie] = useCookies(["NCI-Warning"]);
 

@@ -47,13 +47,13 @@ const HorizontalSummaryTotalsPanel = ({
         <SummaryStatsItem
           title="Projects"
           customDataTestID="text-projects-gdc-count"
-          count={countsInfo.projectsCounts}
+          count={countsInfo?.projectsCounts}
           icon={<IconFormatted label="Projects counts" Icon={ProjectsIcon} />}
         />
         <SummaryStatsItem
           title="Primary Sites"
           customDataTestID="text-primary-sites-gdc-count"
-          count={countsInfo.primarySiteCounts}
+          count={countsInfo?.primarySiteCounts}
           icon={
             <IconFormatted
               label="Primary Sites counts"
@@ -64,25 +64,25 @@ const HorizontalSummaryTotalsPanel = ({
         <SummaryStatsItem
           title="Cases"
           customDataTestID="text-cases-gdc-count"
-          count={countsInfo.caseCounts}
+          count={countsInfo?.caseCounts}
           icon={<IconFormatted label="Cases counts" Icon={UsersIcon} />}
         />
         <SummaryStatsItem
           title="Files"
           customDataTestID="text-files-gdc-count"
-          count={countsInfo.fileCounts}
+          count={countsInfo?.fileCounts}
           icon={<IconFormatted label="Files counts" Icon={FilesIcon} />}
         />
         <SummaryStatsItem
           title="Genes"
           customDataTestID="text-genes-gdc-count"
-          count={countsInfo.genesCounts}
+          count={countsInfo?.genesCounts}
           icon={<IconFormatted label="Genes counts" Icon={GenesIcon} />}
         />
         <SummaryStatsItem
           title="Mutations"
           customDataTestID="text-mutations-gdc-count"
-          count={countsInfo.mutationCounts}
+          count={countsInfo?.mutationCounts}
           icon={<IconFormatted label="Mutations counts" Icon={MutationsIcon} />}
         />
       </div>

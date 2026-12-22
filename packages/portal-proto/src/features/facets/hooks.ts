@@ -11,12 +11,12 @@ import {
   GQLDocType,
   GQLIndexType,
   NumericFromTo,
-  selectTotalCountsByName,
   selectCurrentCohortFiltersByName,
   selectCurrentCohortFilters,
   selectCohortBuilderConfig,
   selectFacetDefinition,
   TotalCounts,
+  useTotalCountsQuery,
   RangeFacetArgs,
   useRangeFacetQuery,
   EnumFacetsArgs,
@@ -134,9 +134,8 @@ export const useTotalCounts = ({
   docType: GQLDocType;
 }): number => {
   const caseCountName = FacetDocTypeToCountsIndexMap[docType];
-  return useCoreSelector((state) =>
-    selectTotalCountsByName(state, caseCountName),
-  );
+  const { data } = useTotalCountsQuery();
+  return data?.[caseCountName] ?? -1;
 };
 
 export const FacetDocTypeToCountsIndexMap: Record<

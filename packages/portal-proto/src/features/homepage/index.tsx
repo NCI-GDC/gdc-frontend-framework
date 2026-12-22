@@ -4,7 +4,7 @@ import { Bodyplot } from "@/features/homepage/Bodyplot";
 import HPCard from "./HPCard";
 import HPCardImgAlt from "./HPCardImgAlt";
 import HPCardImg from "./HPCardImg";
-import { useTotalCounts } from "@gff/core";
+import { useTotalCountsQuery } from "@gff/core";
 import { Image } from "@/components/Image";
 import Link from "next/link";
 
@@ -15,7 +15,7 @@ font-medium font-heading rounded mt-4 px-4 py-3 w-fit inline-block cursor-pointe
 `;
 
 const Homepage = (): JSX.Element => {
-  const { data: countsInfo } = useTotalCounts(undefined);
+  const { data: countsInfo } = useTotalCountsQuery();
   return (
     <div className="flex flex-col bg-base-max">
       <div className="flex flex-col xl:flex-row xl:py-10 bg-hero-pattern bg-cover pt-8">
