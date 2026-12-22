@@ -49,12 +49,16 @@ const coreHooks = {
   useDispatch: useCoreDispatch,
 };
 
-const coreCreateApi: CreateApi<keyof ApiModules<any, any, any, any>> =
-  buildCreateApi(
-    coreModule(),
-    reactHooksModule({ hooks: coreHooks }),
-    userAuthTagModule(),
-  );
+const createApiWithUserAuthTag = buildCreateApi(
+  coreModule(),
+  reactHooksModule({ hooks: coreHooks }),
+  userAuthTagModule(),
+);
+
+// keeps unused data for 5 minutes instead of RTK Query's 60 second default
+const coreCreateApi: CreateApi<keyof ApiModules<any, any, any, any>> = (
+  options,
+) => createApiWithUserAuthTag({ keepUnusedDataFor: 300, ...options });
 
 // for APIs a user change shouldn't refetch: /auth/user itself and user-independent ones
 const coreCreateApiWithoutUserAuthTag: CreateApi<
