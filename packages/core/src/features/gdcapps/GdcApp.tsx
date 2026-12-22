@@ -6,9 +6,7 @@ import { configureStore, UnknownAction } from "@reduxjs/toolkit";
 import { Store, Action } from "redux";
 import { Provider, ReactReduxContextValue } from "react-redux";
 import { registerGdcApp } from "./gdcAppRegistry";
-import { DataStatus } from "../../dataAccess";
 import { CookiesProvider } from "react-cookie";
-import { Pagination } from "../gdcapi/types";
 
 // using a random uuid v4 as the namespace
 const GDC_APP_NAMESPACE = "0bd921a8-e5a7-4e73-a63c-e3f872798061";
@@ -72,26 +70,6 @@ export const createGdcApp = (
 
   return GdcAppWrapper;
 };
-
-export interface AppDataSelectorResponse<T> {
-  readonly data?: T;
-  readonly status: DataStatus;
-  readonly error?: string;
-}
-
-export interface UseAppDataResponse<T> {
-  readonly data?: T;
-  readonly error?: string;
-  readonly pagination?: Pagination;
-  readonly isUninitialized: boolean;
-  readonly isFetching: boolean;
-  readonly isSuccess: boolean;
-  readonly isError: boolean;
-}
-
-export interface UseAppDataHook<P, C, T> {
-  (params: P, config?: C): UseAppDataResponse<T>;
-}
 
 export const createAppID = (name: string, version: string): string =>
   uuidv5(`${name}::${version}`, GDC_APP_NAMESPACE);
