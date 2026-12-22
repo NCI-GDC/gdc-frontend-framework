@@ -35,6 +35,4 @@ export const { id, AppStore, AppContext, useAppSelector, useAppDispatch } =
 
 export type AppState = ReturnType<typeof downloadAppReducers>;
 
-export type AppDispatch = typeof AppStore.dispatch;
-
 export const persistor = persistStore(AppStore);
