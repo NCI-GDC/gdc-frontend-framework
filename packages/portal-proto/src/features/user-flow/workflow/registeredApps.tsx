@@ -19,19 +19,19 @@ import ScRNASeqIcon from "public/user-flow/icons/apps/scRNASeq.svg";
 import CopyNumberSegmentIcon from "public/user-flow/icons/apps/CopyNumberSegment.svg";
 import CorrelationPlotIcon from "public/user-flow/icons/apps/CorrelationPlot.svg";
 import IDCViewerIcon from "public/user-flow/icons/apps/IDCViewer.svg";
-import { useLazyScRNAseqCaseCountQuery } from "../../proteinpaint/scRNAseqCaseCount";
-import { useLazyCnvSegmentCaseCountQuery } from "../../proteinpaint/CnvSegmentCaseCount";
+import { useScRNAseqCaseCountQuery } from "../../proteinpaint/scRNAseqCaseCount";
+import { useCnvSegmentCaseCountQuery } from "../../proteinpaint/CnvSegmentCaseCount";
 import { CountHookRegistry } from "@gff/core";
 import { AppRegistrationEntry } from "@gff/portal-components";
 
 CountHookRegistry.getInstance().registerHook(
   "scRNAseqCaseCount",
-  useLazyScRNAseqCaseCountQuery,
+  useScRNAseqCaseCountQuery,
 );
 
 CountHookRegistry.getInstance().registerHook(
   "CnvSegmentCaseCount",
-  useLazyCnvSegmentCaseCountQuery,
+  useCnvSegmentCaseCountQuery,
 );
 
 export const COHORTS = [

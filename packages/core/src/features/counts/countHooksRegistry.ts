@@ -1,7 +1,6 @@
-import { CountHookMap, CountHook, CountHookLazyQuery } from "./types";
+import { CountHookMap, CountHook, CountHookQuery } from "./types";
 import { useCoreSelector } from "../../hooks";
 import { selectCurrentCohortFilters } from "../cohort";
-import { useDeepCompareEffect } from "use-deep-compare";
 import {
   useDefaultCaseCountHook,
   useDefaultFileCountHook,
@@ -25,16 +24,12 @@ export const errorCountHook = () => {
  * @param queryHook - The query hook to be used.
  * @returns - The created custom hook.
  */
-export const createUseCountHook = (queryHook: any) => {
+export const createUseCountHook = (queryHook: CountHookQuery) => {
   return () => {
     const currentCohort = useCoreSelector(selectCurrentCohortFilters);
-    const [trigger, { data, isFetching, isSuccess, isError }] = queryHook();
-
-    useDeepCompareEffect(() => {
-      trigger(currentCohort);
-    }, [currentCohort, trigger]);
+    const { data, isFetching, isSuccess, isError } = queryHook(currentCohort);
     return {
-      data,
+      data: data ?? 0,
       isFetching,
       isSuccess,
       isError,
@@ -64,7 +59,7 @@ class CountHookRegistry {
     return CountHookRegistry.instance;
   }
 
-  registerHook(name: string, func: CountHook | CountHookLazyQuery): void {
+  registerHook(name: string, func: CountHookQuery): void {
     if (this.registry[name]) {
       throw new Error(
         `Function with name ${name} already exists in the registry`,

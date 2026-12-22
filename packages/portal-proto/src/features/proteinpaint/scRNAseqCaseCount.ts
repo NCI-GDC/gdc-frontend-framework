@@ -61,4 +61,4 @@ const scRNAseqCaseCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazyScRNAseqCaseCountQuery } = scRNAseqCaseCountSlice;
+export const { useScRNAseqCaseCountQuery } = scRNAseqCaseCountSlice;

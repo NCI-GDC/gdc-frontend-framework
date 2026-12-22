@@ -55,5 +55,4 @@ const geneExpressionCaseCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazyGeneExpressionCaseCountQuery } =
-  geneExpressionCaseCountSlice;
+export const { useGeneExpressionCaseCountQuery } = geneExpressionCaseCountSlice;

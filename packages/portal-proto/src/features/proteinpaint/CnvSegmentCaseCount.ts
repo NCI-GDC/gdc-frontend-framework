@@ -54,4 +54,4 @@ const CnvSegmentCaseCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazyCnvSegmentCaseCountQuery } = CnvSegmentCaseCountSlice;
+export const { useCnvSegmentCaseCountQuery } = CnvSegmentCaseCountSlice;

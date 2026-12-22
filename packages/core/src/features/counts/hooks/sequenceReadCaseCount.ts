@@ -62,4 +62,4 @@ const sequenceReadCaseCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazySequenceReadCaseCountQuery } = sequenceReadCaseCountSlice;
+export const { useSequenceReadCaseCountQuery } = sequenceReadCaseCountSlice;
