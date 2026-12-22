@@ -46,4 +46,4 @@ const ssmsCaseCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazySsmsCaseCountQuery } = ssmsCaseCountSlice;
+export const { useSsmsCaseCountQuery } = ssmsCaseCountSlice;

@@ -8,7 +8,7 @@ jest.mock("@gff/core", () => ({
   ...jest.requireActual("@gff/core"),
   useCoreDispatch: jest.fn().mockReturnValue(jest.fn()),
   useCoreSelector: jest.fn(),
-  useTotalCounts: jest.fn().mockReturnValue({
+  useTotalCountsQuery: jest.fn().mockReturnValue({
     isError: false,
     isFetching: true,
     isSuccess: true,

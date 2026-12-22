@@ -20,7 +20,6 @@ import {
 import { genomicReducers } from "./features/genomic/genomicSlice";
 import { bannerReducer } from "./features/bannerNotification";
 import { cartReducer } from "./features/cart";
-import { totalCountsReducer } from "./features/summary/totalCountsSlice";
 import {
   cohortApiReducer,
   cohortApiSliceReducerPath,
@@ -82,7 +81,6 @@ export const reducers = combineReducers({
   genomic: genomicReducers,
   cart: cartReducer,
   bannerNotification: bannerReducer,
-  summary: totalCountsReducer,
   clinicalDataAnalysis: clinicalDataAnalysisReducer,
   modals: modalReducer,
   [imageDetailsApiReducerPath]: imageDetailsApiReducer,

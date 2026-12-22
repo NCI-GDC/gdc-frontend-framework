@@ -1,9 +1,9 @@
 import CountHookRegistry from "../countHooksRegistry";
-import { useLazySequenceReadCaseCountQuery } from "./sequenceReadCaseCount";
-import { useLazySsmsCaseCountQuery } from "./ssmsCaseCount";
-import { useLazyCnvOrSsmCaseCountQuery } from "./cnvOrSsmCaseCount";
-import { useLazyGeneExpressionCaseCountQuery } from "./geneExpressionCaseCount";
-import { useLazyMafFileCountQuery } from "./mafFileCount";
+import { useSequenceReadCaseCountQuery } from "./sequenceReadCaseCount";
+import { useSsmsCaseCountQuery } from "./ssmsCaseCount";
+import { useCnvOrSsmCaseCountQuery } from "./cnvOrSsmCaseCount";
+import { useGeneExpressionCaseCountQuery } from "./geneExpressionCaseCount";
+import { useMafFileCountQuery } from "./mafFileCount";
 
 // register Default Hooks for various Counts
 export const registerDefaultCountsHooks = () => {
@@ -12,15 +12,15 @@ export const registerDefaultCountsHooks = () => {
   try {
     instance.registerHook(
       "sequenceReadCaseCount",
-      useLazySequenceReadCaseCountQuery,
+      useSequenceReadCaseCountQuery,
     );
-    instance.registerHook("ssmCaseCount", useLazySsmsCaseCountQuery);
-    instance.registerHook("cnvOrSsmCaseCount", useLazyCnvOrSsmCaseCountQuery);
+    instance.registerHook("ssmCaseCount", useSsmsCaseCountQuery);
+    instance.registerHook("cnvOrSsmCaseCount", useCnvOrSsmCaseCountQuery);
     instance.registerHook(
       "geneExpressionCaseCount",
-      useLazyGeneExpressionCaseCountQuery,
+      useGeneExpressionCaseCountQuery,
     );
-    instance.registerHook("mafFileCount", useLazyMafFileCountQuery);
+    instance.registerHook("mafFileCount", useMafFileCountQuery);
   } catch (error: any) {
     console.error(error.message);
   }

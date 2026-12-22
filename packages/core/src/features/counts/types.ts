@@ -1,4 +1,4 @@
-import { TypedUseLazyQuery } from "@reduxjs/toolkit/query/react";
+import { TypedUseQuery } from "@reduxjs/toolkit/query/react";
 import { FilterSet } from "../cohort";
 import {
   GraphqlApiSliceRequest,
@@ -6,7 +6,7 @@ import {
   GraphQLFetchError,
 } from "../gdcapi/gdcgraphql";
 
-export type CountHookLazyQuery = TypedUseLazyQuery<
+export type CountHookQuery = TypedUseQuery<
   number,
   FilterSet,
   (

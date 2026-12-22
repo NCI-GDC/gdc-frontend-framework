@@ -46,4 +46,4 @@ const cnvOrSsmCaseCount = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazyCnvOrSsmCaseCountQuery } = cnvOrSsmCaseCount;
+export const { useCnvOrSsmCaseCountQuery } = cnvOrSsmCaseCount;

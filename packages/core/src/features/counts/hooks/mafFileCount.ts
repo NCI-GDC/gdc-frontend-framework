@@ -69,4 +69,4 @@ const mafFileCountSlice = graphqlAPISlice.injectEndpoints({
   }),
 });
 
-export const { useLazyMafFileCountQuery } = mafFileCountSlice;
+export const { useMafFileCountQuery } = mafFileCountSlice;
