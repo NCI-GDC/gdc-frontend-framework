@@ -19,9 +19,7 @@ import {
 } from "@/features/repositoryApp/repositoryConfigSlice";
 import { selectAppliedFilterCount } from "./repositoryFiltersSlice";
 import {
-  useLocalFilters,
-  useRepositoryFilters,
-  useRepositoryEnumValues,
+  useRepositoryEnumData,
   useClearRepositoryFilters,
   useUpdateRepositoryFacetFilter,
   useSelectFieldFilter,
@@ -38,9 +36,6 @@ import FilterPanel from "@/features/facets/FilterPanel";
 import { useFieldNameToTitle } from "../cohortBuilder/queryExpressionHooks";
 import { useSearchEnumTerms } from "../cohortBuilder/hooks";
 import { CustomConfig } from "../facets/types";
-
-const useRepositoryEnumData = (field: string) =>
-  useLocalFilters(field, useRepositoryEnumValues, useRepositoryFilters);
 
 export const FileFacetPanel = (): JSX.Element => {
   const facetsConfig = useAppSelector(selectRepositoryConfigFacets);

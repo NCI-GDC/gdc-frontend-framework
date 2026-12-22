@@ -24,6 +24,23 @@ const genesResponse = {
   },
 };
 
+const projectsResponse = {
+  data: {
+    viewer: {
+      projects: {
+        aggregations: {
+          projects__primary_site: {
+            buckets: [
+              { key: "Breast", doc_count: 12 },
+              { key: "Lung", doc_count: 9 },
+            ],
+          },
+        },
+      },
+    },
+  },
+};
+
 describe("enum facets endpoint", () => {
   let respondTo: () => unknown;
   jest
@@ -61,6 +78,21 @@ describe("enum facets endpoint", () => {
     expect(data).toEqual({
       "genes.biotype": { buckets: { protein_coding: 10, lncRNA: 3 } },
       "genes.is_cancer_gene_census": { buckets: { "1": 5 } },
+    });
+  });
+
+  test("returns the counts for a doc type without an index", async () => {
+    respondTo = () => projectsResponse;
+
+    const { data } = await coreStore.dispatch(
+      enumFacetsApiSlice.endpoints.enumFacets.initiate(
+        { fields: ["projects.primary_site"], docType: "projects" },
+        { subscribe: false },
+      ),
+    );
+
+    expect(data).toEqual({
+      "projects.primary_site": { buckets: { Breast: 12, Lung: 9 } },
     });
   });
 

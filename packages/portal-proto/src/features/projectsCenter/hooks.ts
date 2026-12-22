@@ -2,7 +2,7 @@ import {
   useAppDispatch,
   useAppSelector,
 } from "@/features/projectsCenter/appApi";
-import { FilterSet, OperandValue, Operation } from "@gff/core";
+import { FilterSet, Operation } from "@gff/core";
 import {
   removeProjectFilter,
   selectProjectFiltersByName,
@@ -17,7 +17,8 @@ import {
   selectAllFiltersCollapsed,
 } from "@/features/projectsCenter/projectCenterFilterExpandSlice";
 import { useCallback } from "react";
-import { extractValue } from "@/features/facets/hooks";
+import { useEnumFacetBuckets } from "@/features/facets/hooks";
+import FilterFacets from "./filters.json";
 
 export const useUpdateProjectsFacetFilter = () => {
   const dispatch = useAppDispatch();
@@ -76,14 +77,15 @@ export const useAllFiltersCollapsed = () => {
   return useAppSelector((state) => selectAllFiltersCollapsed(state));
 };
 
-/**
- * Selector for the facet values (if any) from the current cohort
- * @param field - field name to find filter for
- * @returns Value of Filters or undefined
- */
-export const useProjectEnumValues = (field: string): OperandValue => {
-  const enumFilters: Operation = useAppSelector((state) =>
-    selectProjectFiltersByName(state, field),
-  );
-  return enumFilters ? extractValue(enumFilters) : undefined;
+export const useProjectEnumData = (field: string) => {
+  // ask for all the panel's enum fields, so its cards share one request
+  const fields = FilterFacets.project
+    .filter((facet) => facet.facet_type === "enum")
+    .map((facet) => facet.field);
+  const projectFilters = useProjectsFilters();
+  return useEnumFacetBuckets(field, {
+    fields,
+    docType: "projects",
+    filters: projectFilters,
+  });
 };
